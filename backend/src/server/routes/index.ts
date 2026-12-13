@@ -2119,6 +2119,7 @@ export const registerRoutes = async (
     gatewayPoolMembershipDAL,
     orgDAL,
     appConnectionDAL,
+    projectDAL,
     appConnectionService,
     kmsDataKeyService,
     instanceConfigService
