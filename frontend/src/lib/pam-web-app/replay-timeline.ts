@@ -28,7 +28,8 @@ export const buildReplayTimeline = (entries: unknown[]): TReplayTimeline => {
   entries.forEach((entry) => {
     const event = decodeEntry(entry);
     if (!event) return;
-    const elapsedMs = Number(event.elapsedNs) / 1e6;
+    // Chunk times are whole milliseconds, so an unrounded last frame would land after the end.
+    const elapsedMs = Math.floor(Number(event.elapsedNs) / 1e6);
     if (event.type === "frame") {
       frames.push({ elapsedMs, payload: String(event.payload) });
     } else if (event.type === "mouse" && event.action === "down") {

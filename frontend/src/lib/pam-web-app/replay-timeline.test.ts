@@ -27,6 +27,14 @@ describe("buildReplayTimeline", () => {
     });
   });
 
+  test("shows the last frame by the recording's whole-millisecond end", () => {
+    const { frames } = buildReplayTimeline([
+      entry({ type: "frame", payload: "a", elapsedNs: 0 }),
+      entry({ type: "frame", payload: "b", elapsedNs: 2_469_400_000 })
+    ]);
+    expect(frameIndexAt(frames, 2469)).toBe(1);
+  });
+
   test("skips types it doesn't know, other channels, and data it can't read", () => {
     expect(
       buildReplayTimeline([
