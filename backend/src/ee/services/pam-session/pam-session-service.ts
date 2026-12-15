@@ -86,7 +86,6 @@ import { DEFAULT_SESSION_DURATION_MS } from "./pam-session-constants";
 import { TPamSessionDALFactory } from "./pam-session-dal";
 import { TPamSessionExpirationServiceFactory } from "./pam-session-expiration-queue";
 import {
-  assertAccountOpensFromCli,
   isPamSessionLive,
   pamSessionRemainingSeconds,
   reportPamSessionEnded,
@@ -606,7 +605,12 @@ export const pamSessionServiceFactory = ({
     // Approval is a layer on top of standing access: gated accounts require LaunchSessions AND an
     // approved grant, so losing LaunchSessions blocks launch even while a grant is still active.
     await checkAccount(account.id, account.folderId, projectId, PamResourcePermissionActions.LaunchSessions, actor);
-    assertAccountOpensFromCli(account);
+
+    if (account.accountType === PamAccountType.WebApp) {
+      throw new BadRequestError({
+        message: `'${account.name}' is a web app, which the CLI can't open. Open it in the browser from the Infisical dashboard instead.`
+      });
+    }
 
     const trimmedReason = reason?.trim() || null;
 

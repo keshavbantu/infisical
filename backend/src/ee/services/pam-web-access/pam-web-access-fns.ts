@@ -1,15 +1,7 @@
-import { GatewayProxyProtocol } from "@app/lib/gateway-v2/types";
-
 import { TEventBusService } from "../event-bus/event-bus-service";
 import { EventBusServiceEvents } from "../event-bus/event-bus-types";
 import { PamSessionTerminatedEventSchema } from "../pam-session/pam-session-fns";
-import { PamAccountType } from "../pam/pam-enums";
 import { SessionEndReason } from "./pam-web-access-types";
-
-export const webAccessTunnelProtocol = (accountType: string) =>
-  accountType === PamAccountType.Windows || accountType === PamAccountType.WindowsAd
-    ? GatewayProxyProtocol.PamRdpBrowser
-    : GatewayProxyProtocol.Pam;
 
 export const rawBufferToString = (rawData: Buffer | ArrayBuffer | Buffer[]): string => {
   if (Buffer.isBuffer(rawData)) return rawData.toString();

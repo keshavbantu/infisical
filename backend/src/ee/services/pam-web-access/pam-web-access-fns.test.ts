@@ -1,8 +1,5 @@
-import { GatewayProxyProtocol } from "@app/lib/gateway-v2/types";
-
 import { EventBusServiceEvents, TEventBusEvent, TEventBusSubscriber } from "../event-bus/event-bus-types";
-import { PamAccountType } from "../pam/pam-enums";
-import { createSessionTerminationRegistry, webAccessTunnelProtocol } from "./pam-web-access-fns";
+import { createSessionTerminationRegistry } from "./pam-web-access-fns";
 
 const fakeEventBus = () => {
   let subscriber: TEventBusSubscriber | null = null;
@@ -78,16 +75,5 @@ describe("createSessionTerminationRegistry", () => {
     bus.publish("not an object");
 
     expect(ended).not.toHaveBeenCalled();
-  });
-});
-
-describe("webAccessTunnelProtocol", () => {
-  test("opens web app sessions over the normal PAM tunnel, not the RDP one", () => {
-    expect(webAccessTunnelProtocol(PamAccountType.WebApp)).toBe(GatewayProxyProtocol.Pam);
-  });
-
-  test("keeps windows sessions on the RDP tunnel", () => {
-    expect(webAccessTunnelProtocol(PamAccountType.Windows)).toBe(GatewayProxyProtocol.PamRdpBrowser);
-    expect(webAccessTunnelProtocol(PamAccountType.WindowsAd)).toBe(GatewayProxyProtocol.PamRdpBrowser);
   });
 });

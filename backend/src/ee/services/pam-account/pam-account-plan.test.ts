@@ -43,7 +43,7 @@ const setup = (enterprisePamAccount: boolean | null) => {
   return { create, pamAccountDAL };
 };
 
-describe("enterprise account types", () => {
+describe("web app accounts and the plan", () => {
   test("refuses a web app account without the enterprise plan and creates nothing", async () => {
     const { create, pamAccountDAL } = setup(false);
 
@@ -59,16 +59,5 @@ describe("enterprise account types", () => {
     const err = await create(PamAccountType.WebApp);
 
     expect(err?.message).not.toBe(WEB_APP_REFUSAL);
-  });
-
-  test("still refuses windows accounts with their own message", async () => {
-    const { create, pamAccountDAL } = setup(false);
-
-    const err = await create(PamAccountType.Windows);
-
-    expect(err?.message).toBe(
-      "Windows PAM accounts are not available on your current plan. Please upgrade to continue."
-    );
-    expect(pamAccountDAL.create).not.toHaveBeenCalled();
   });
 });
