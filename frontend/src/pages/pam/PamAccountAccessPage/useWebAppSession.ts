@@ -198,8 +198,13 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
   }, []);
 
   useEffect(() => {
-    connect().catch(handleConnectError);
+    // Issuing a ticket replaces the user's previous one, so a mount that is undone straight away
+    // (StrictMode in development) must not ask for one, or it can cancel the ticket actually used.
+    const startTimer = setTimeout(() => {
+      connect().catch(handleConnectError);
+    }, 0);
     return () => {
+      clearTimeout(startTimer);
       generationRef.current += 1;
       disposeRef.current?.();
     };
