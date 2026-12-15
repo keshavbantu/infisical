@@ -3,6 +3,9 @@ import net from "node:net";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { setupGatewayProxy } from "@app/lib/gateway-v2/gateway-v2";
+import { GatewayProxyProtocol } from "@app/lib/gateway-v2/types";
+
 import { EventBusServiceEvents, TEventBusEvent, TEventBusSubscriber } from "../event-bus/event-bus-types";
 import { PamAccountType } from "../pam/pam-enums";
 import { pamWebAccessServiceFactory } from "./pam-web-access-service";
@@ -177,6 +180,13 @@ const connect = async () => {
   } as never);
   return { socket, bus, pamSessionDAL };
 };
+
+describe("web app sessions", () => {
+  test("open over the normal PAM tunnel, not the RDP one", async () => {
+    await connect();
+    expect(setupGatewayProxy).toHaveBeenCalledWith(expect.objectContaining({ protocol: GatewayProxyProtocol.Pam }));
+  });
+});
 
 describe("ending a web access session", () => {
   test("tells the tab the session was terminated before the socket closes", async () => {

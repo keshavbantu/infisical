@@ -6,7 +6,6 @@ import { TEventBusService } from "@app/ee/services/event-bus/event-bus-service";
 import { EventBusServiceEvents } from "@app/ee/services/event-bus/event-bus-types";
 import { TGatewayV2ServiceFactory } from "@app/ee/services/gateway-v2/gateway-v2-service";
 import { ActorType } from "@app/lib/auth/actor-types";
-import { BadRequestError } from "@app/lib/errors";
 import { withGatewayV2Proxy } from "@app/lib/gateway-v2/gateway-v2";
 import { GatewayProxyProtocol } from "@app/lib/gateway-v2/types";
 import { logger } from "@app/lib/logger";
@@ -22,13 +21,6 @@ import {
   PamSessionStatus
 } from "../pam/pam-enums";
 import { TPamSessionDALFactory } from "./pam-session-dal";
-
-export const assertAccountOpensFromCli = (account: { accountType: string; name: string }) => {
-  if (account.accountType !== PamAccountType.WebApp) return;
-  throw new BadRequestError({
-    message: `'${account.name}' is a web app, which the CLI can't open. Open it in the browser from the Infisical dashboard instead.`
-  });
-};
 
 export const LIVE_PAM_SESSION_STATUSES = [PamSessionStatus.Active, PamSessionStatus.Starting];
 
