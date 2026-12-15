@@ -193,6 +193,7 @@ output-options:
     - createWindowsAdPamAccount
     - updateWindowsAdPamAccount
     - deleteWindowsAdPamAccount
+    - createWebAppPamAccount
     - updatePostgresPamDiscoverySource
     - createActiveDirectoryPamDiscoverySource
     - getActiveDirectoryPamDiscoverySource
