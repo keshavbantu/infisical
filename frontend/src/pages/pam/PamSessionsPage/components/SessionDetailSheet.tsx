@@ -32,6 +32,7 @@ import {
   PamResourcePermissionActions,
   PamResourcePermissionSub,
   PamSessionStatus,
+  SessionChannelType,
   useGetPamSessionById,
   usePamAccountTypeMap
 } from "@app/hooks/api/pam";
@@ -45,6 +46,7 @@ import { PamDetailSheet } from "../../components/PamDetailSheet";
 import { capitalize, formatDuration, STATUS_BADGE } from "../constants";
 
 const RdpReplayView = lazy(() => import("./RdpReplayView/RdpReplayView"));
+const WebAppReplayView = lazy(() => import("./WebAppReplayView/WebAppReplayView"));
 
 type Props = {
   sessionId?: string;
@@ -85,6 +87,7 @@ const getLogText = (log: TPamSessionLog): string => {
     return [log.input, log.output].filter(Boolean).join(" ");
   }
   if ("data" in log) {
+    if (log.channelType === SessionChannelType.Web) return "";
     // resize events carry window dimensions, not terminal content. skip them
     if (log.eventType === "resize") return "";
     const data = decodeBase64Utf8(log.data);
@@ -450,7 +453,11 @@ export const SessionDetailSheet = ({ sessionId, isOpen, onOpenChange, onTerminat
     session.accountType === PamAccountType.Windows ||
     session.accountType === PamAccountType.WindowsAd;
 
-  const tabs = isRdpSession
+  const isWebAppSession = session.accountType === PamAccountType.WebApp;
+
+  const hasRecording = isRdpSession || isWebAppSession;
+
+  const tabs = hasRecording
     ? [
         {
           value: "recording",
@@ -483,7 +490,11 @@ export const SessionDetailSheet = ({ sessionId, isOpen, onOpenChange, onTerminat
                         </div>
                       }
                     >
-                      <RdpReplayView events={filteredEvents} isStreaming={isActive} />
+                      {isWebAppSession ? (
+                        <WebAppReplayView events={filteredEvents} />
+                      ) : (
+                        <RdpReplayView events={filteredEvents} isStreaming={isActive} />
+                      )}
                     </Suspense>
                   )}
                 </CardContent>
