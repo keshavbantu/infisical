@@ -196,6 +196,17 @@ describe("pamSessionActivityService", () => {
     expect(auditLogStreamOutboxService.enqueueStreamEvents).not.toHaveBeenCalled();
   });
 
+  test("skips web app sessions without reading their recording", async () => {
+    const { pamSessionChunkService, auditLogStreamOutboxService, runJob } = buildService([stream("s1", withOutput)], {
+      storedSession: { ...session, accountType: "web-app", encryptedSessionKey: Buffer.from("key") }
+    });
+
+    await runJob(job);
+
+    expect(pamSessionChunkService.readChunkEvents).not.toHaveBeenCalled();
+    expect(auditLogStreamOutboxService.enqueueStreamEvents).not.toHaveBeenCalled();
+  });
+
   test("retries when the session's recording key isn't visible yet", async () => {
     const { runJob } = buildService([stream("s1", withOutput)], {
       storedSession: { ...session, encryptedSessionKey: null }

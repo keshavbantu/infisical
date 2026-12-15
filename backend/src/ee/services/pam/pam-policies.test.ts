@@ -255,8 +255,8 @@ describe("buildPamPolicyRules", () => {
 });
 
 describe("accountTypeSupportsSessionLogMasking", () => {
-  // RDP recordings are base64 frames.
-  const unmaskable = [PamAccountType.Windows, PamAccountType.WindowsAd];
+  // RDP and web app recordings are base64 frames.
+  const unmaskable = [PamAccountType.Windows, PamAccountType.WindowsAd, PamAccountType.WebApp];
 
   test("is false for types with no maskable session log", () => {
     expect(unmaskable.every((type) => !accountTypeSupportsSessionLogMasking(type))).toBe(true);
