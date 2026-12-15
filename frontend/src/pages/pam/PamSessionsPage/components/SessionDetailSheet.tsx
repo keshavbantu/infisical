@@ -243,7 +243,11 @@ export const SessionDetailSheet = ({ sessionId, isOpen, onOpenChange, onTerminat
     events,
     loading: isLogsLoading,
     error: logsError
-  } = useDecryptedSessionLogs(sessionId ?? "", isOpen && !!sessionId, isActive);
+  } = useDecryptedSessionLogs(
+    sessionId ?? "",
+    isOpen && !!sessionId && session?.accountType !== PamAccountType.WebApp,
+    isActive
+  );
 
   const decoded = useMemo(
     () =>
@@ -476,7 +480,7 @@ export const SessionDetailSheet = ({ sessionId, isOpen, onOpenChange, onTerminat
                   )}
                 </CardHeader>
                 <CardContent>
-                  {showLogSkeleton ? (
+                  {showLogSkeleton && !isWebAppSession ? (
                     <div className="flex flex-col gap-2 p-4">
                       {Array.from({ length: 3 }).map((_, i) => (
                         <Skeleton key={`rec-skeleton-${i + 1}`} className="h-4 w-full" />
@@ -491,7 +495,7 @@ export const SessionDetailSheet = ({ sessionId, isOpen, onOpenChange, onTerminat
                       }
                     >
                       {isWebAppSession ? (
-                        <WebAppReplayView events={filteredEvents} />
+                        <WebAppReplayView sessionId={session.id} isActive={isActive} />
                       ) : (
                         <RdpReplayView events={filteredEvents} isStreaming={isActive} />
                       )}
