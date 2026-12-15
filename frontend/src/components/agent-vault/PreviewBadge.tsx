@@ -1,8 +1,14 @@
 import { Badge, Tooltip, TooltipContent, TooltipTrigger } from "@app/components/v3";
 import { ProjectType } from "@app/hooks/api/projects/types";
 
+const PREVIEW_PRODUCTS: Partial<Record<ProjectType, string>> = {
+  [ProjectType.AgentVault]: "Agent Vault",
+  [ProjectType.InfraManager]: "Infrastructure Management"
+};
+
 export const PreviewBadge = ({ type }: { type: ProjectType }) => {
-  if (type !== ProjectType.AgentVault) return null;
+  const product = PREVIEW_PRODUCTS[type];
+  if (!product) return null;
 
   return (
     <Tooltip>
@@ -17,7 +23,7 @@ export const PreviewBadge = ({ type }: { type: ProjectType }) => {
         </Badge>
       </TooltipTrigger>
       <TooltipContent>
-        Agent Vault is in preview and subject to change. Not recommended for production use.
+        {product} is in preview and subject to change. Not recommended for production use.
       </TooltipContent>
     </Tooltip>
   );

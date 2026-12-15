@@ -21,7 +21,7 @@ import { PageTitle } from "@app/components/PageTitle";
 import { ProjectType } from "@app/hooks/api/projects/types";
 
 import { AccessRestricted, labelledPermission } from "../access/ui";
-import { PreviewBadge } from "../agent-vault/preview-badge";
+import { isPreviewProduct, PreviewBadge } from "../agent-vault/preview-badge";
 import { useAgentVaultSetupSidebar } from "../agent-vault/setup-checklist/SetupChecklist";
 import {
   useCertManagerAdminAccess,
@@ -296,7 +296,10 @@ export const V4Shell = ({
   };
   const productCrumb: BreadcrumbCrumb | undefined = product && {
     label: product.label,
-    badges: product.type === ProjectType.AgentVault && at.projectId ? <PreviewBadge /> : undefined,
+    badges:
+      isPreviewProduct(product.type) && at.projectId ? (
+        <PreviewBadge type={product.type} />
+      ) : undefined,
     media: <Icon name={product.icon} />,
     href: resolve(`${base}${productHome(product)}`),
     switcher: {

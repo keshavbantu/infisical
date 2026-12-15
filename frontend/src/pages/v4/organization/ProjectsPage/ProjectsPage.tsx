@@ -16,7 +16,7 @@ import { ArrowRightIcon } from "lucide-react";
 import type { TOrgProductStats } from "@app/hooks/api/organization/types";
 import { ProjectType } from "@app/hooks/api/projects/types";
 
-import { PreviewBadge } from "../../agent-vault/preview-badge";
+import { isPreviewProduct, PreviewBadge } from "../../agent-vault/preview-badge";
 import { useV4Adapter, useV4Mode } from "../../data/adapters";
 import { useV4Session } from "../../data/session/contract";
 import { orgHref, v4Path } from "../../links";
@@ -144,7 +144,7 @@ export const ProjectsPage = () => {
                       <CardLink disabled={blocked.has(product.type)} link={link}>
                         {product.label}
                       </CardLink>
-                      {product.type === ProjectType.AgentVault && <PreviewBadge />}
+                      {isPreviewProduct(product.type) && <PreviewBadge type={product.type} />}
                     </Inline>
                   </Stack>
                 }
