@@ -57,6 +57,7 @@ import { gatewaysQueryKeys } from "@app/hooks/api/gateways/queries";
 import {
   accountTypeRequiresRecording,
   gatewaySupportsAccountType,
+  isEnterprisePamAccountType,
   PamAccountType,
   PamResourcePermissionActions,
   useCreatePamAccount,
@@ -254,11 +255,10 @@ export const CreateAccountSheet = ({
   );
 
   const handleContinue = () => {
-    const isEnterpriseAccount =
-      selectedTemplate?.type === PamAccountType.Windows ||
-      selectedTemplate?.type === PamAccountType.WindowsAd;
-
-    if (isEnterpriseAccount && subscription.enterprisePamAccount === false) {
+    if (
+      isEnterprisePamAccountType(selectedTemplate?.type) &&
+      subscription.enterprisePamAccount === false
+    ) {
       openUpgradeGate({
         intent: EnterprisePamAccountsUpgradeIntent,
         paywallKey: "pam.enterprise-account"

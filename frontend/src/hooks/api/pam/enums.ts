@@ -44,6 +44,16 @@ export const ROTATABLE_PAM_ACCOUNT_TYPES = [
 export const isRotatablePamAccountType = (type: PamAccountType | string) =>
   (ROTATABLE_PAM_ACCOUNT_TYPES as string[]).includes(type);
 
+// Mirrors the PamEnterpriseAccounts check in backend/src/ee/services/pam-account/pam-account-service.ts.
+export const ENTERPRISE_PAM_ACCOUNT_TYPES = [
+  PamAccountType.Windows,
+  PamAccountType.WindowsAd,
+  PamAccountType.WebApp
+];
+
+export const isEnterprisePamAccountType = (type: PamAccountType | string | undefined) =>
+  type !== undefined && (ENTERPRISE_PAM_ACCOUNT_TYPES as string[]).includes(type);
+
 // Informational conditions on an account. Unlike PamAccountAccessibilityIssue these gate nothing:
 // the account launches, records and rotates as normal. Mirrors PamAccountWarning in
 // backend/src/ee/services/pam/pam-enums.ts.
