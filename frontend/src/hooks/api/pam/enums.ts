@@ -14,7 +14,8 @@ export enum PamAccountType {
   GcpServiceAccount = "gcp-service-account",
   AzureCli = "azure-cli",
   Windows = "windows",
-  WindowsAd = "windows-ad"
+  WindowsAd = "windows-ad",
+  WebApp = "web-app"
 }
 
 export enum PamDiscoveryType {
@@ -43,6 +44,26 @@ export const ROTATABLE_PAM_ACCOUNT_TYPES = [
 export const isRotatablePamAccountType = (type: PamAccountType | string) =>
   (ROTATABLE_PAM_ACCOUNT_TYPES as string[]).includes(type);
 
+// Mirrors the PamEnterpriseAccounts check in backend/src/ee/services/pam-account/pam-account-service.ts.
+const ENTERPRISE_PAM_ACCOUNT_TYPES = [
+  PamAccountType.Windows,
+  PamAccountType.WindowsAd,
+  PamAccountType.WebApp
+];
+
+export const isEnterprisePamAccountType = (type: PamAccountType | string | undefined) =>
+  type !== undefined && (ENTERPRISE_PAM_ACCOUNT_TYPES as string[]).includes(type);
+
+// Mirrors the web app refusal in backend/src/ee/services/pam-session/pam-session-service.ts.
+export const pamAccountTypeOpensFromCli = (type: PamAccountType | string) =>
+  type !== PamAccountType.WebApp;
+
+export const hasPamFieldValue = (value: unknown) =>
+  value !== undefined &&
+  value !== null &&
+  value !== "" &&
+  !(Array.isArray(value) && value.length === 0);
+
 // Informational conditions on an account. Unlike PamAccountAccessibilityIssue these gate nothing:
 // the account launches, records and rotates as normal. Mirrors PamAccountWarning in
 // backend/src/ee/services/pam/pam-enums.ts.
@@ -50,9 +71,13 @@ export enum PamAccountWarning {
   SessionLogMaskingDegraded = "session-log-masking-degraded"
 }
 
-// Windows is brokered over RDP, whose recordings the gateway never masks. Mirrors
+// Windows (RDP) and web app recordings are screen frames, which the gateway never masks. Mirrors
 // accountTypeSupportsSessionLogMasking in backend/src/ee/services/pam/pam-enums.ts.
-export const UNMASKABLE_PAM_ACCOUNT_TYPES = [PamAccountType.Windows, PamAccountType.WindowsAd];
+export const UNMASKABLE_PAM_ACCOUNT_TYPES = [
+  PamAccountType.Windows,
+  PamAccountType.WindowsAd,
+  PamAccountType.WebApp
+];
 
 export const pamAccountTypeSupportsSessionLogMasking = (type: PamAccountType | string) =>
   !(UNMASKABLE_PAM_ACCOUNT_TYPES as string[]).includes(type);
@@ -140,7 +165,8 @@ export enum SessionChannelType {
   Terminal = "terminal",
   Exec = "exec",
   Sftp = "sftp",
-  Rdp = "rdp"
+  Rdp = "rdp",
+  Web = "web"
 }
 
 export enum PamSessionStatus {

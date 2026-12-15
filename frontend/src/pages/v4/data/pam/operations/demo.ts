@@ -28,6 +28,7 @@ import {
   encodeDemoFrame
 } from "../web-access/demo-desktop";
 import type { PamOperationsAdapter, TPamPageParams } from "./contract";
+import { useDemoWebAppRecording } from "./demo-web-app-recording";
 
 const uuid = (prefix: string, index: number) =>
   `${prefix}000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
@@ -262,6 +263,12 @@ const templateSeeds: TemplateSeed[] = [
     settings: { ...rotation(true, 2592000), ...s3 },
     gateway: true,
     recording: true
+  },
+  {
+    type: PamAccountType.WebApp,
+    name: "web-app",
+    accounts: 1,
+    gateway: true
   },
   {
     type: PamAccountType.WindowsAd,
@@ -923,6 +930,19 @@ const sessionSeeds: SessionSeed[] = [
     startedMinutesAgo: HOUR * 140,
     durationMinutes: 9,
     ip: "192.0.2.80"
+  },
+  {
+    account: 25,
+    name: "ops-dashboard",
+    type: PamAccountType.WebApp,
+    folder: 6,
+    folderName: "linux-bastions",
+    actor: ["Elena Garcia", "elena@acme.dev"],
+    status: PamSessionStatus.Ended,
+    startedMinutesAgo: HOUR * 3,
+    durationMinutes: 1,
+    reason: "Check checkout latency after the deploy",
+    ip: "203.0.113.90"
   }
 ];
 
@@ -1191,6 +1211,7 @@ export const pamOperationsDemo: PamOperationsAdapter = {
     error: null
   }),
   useSessionLogs: (id) => ({ data: sessionLogs.get(id) ?? [], isPending: false, error: null }),
+  useWebAppRecording: useDemoWebAppRecording,
   useTerminateSession: fixtureMutation(({ sessionId: id }) => {
     const current = sessionStore.get().find((session) => session.id === id);
     if (!current) throw new Error("Session not found");

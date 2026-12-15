@@ -37,6 +37,7 @@ import type {
   TAutoApprovalInputValue
 } from "@app/hooks/api/approvalPolicies";
 import {
+  hasPamFieldValue,
   PamAccessStatus,
   PamAccessType,
   PamApproverType,
@@ -95,13 +96,7 @@ const useAccountDetails = (account: AccountIdentity | null, meta?: TPamAccountTy
   if (!account) return [];
   const rows = (fields: TPamFieldDescriptor[] = [], source: Record<string, unknown> = {}) =>
     fields
-      .filter(
-        (field) =>
-          !field.secret &&
-          source[field.key] !== undefined &&
-          source[field.key] !== null &&
-          source[field.key] !== ""
-      )
+      .filter((field) => !field.secret && hasPamFieldValue(source[field.key]))
       .map((field): DataListItem => [field.label, detailValue(field, source[field.key])]);
   return [
     ...rows(meta?.connectionFields, full?.connectionDetails),

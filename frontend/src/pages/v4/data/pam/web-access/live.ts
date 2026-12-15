@@ -112,6 +112,7 @@ const transport: TWebAccessTransport = {
   },
   openTerminal: openSocket,
   openDataExplorer: openSocket,
+  openWebApp: ({ accountId, ticket }) => new WebSocket(webAccessUrl(accountId, ticket)),
   connectRemoteDesktop: async ({ container, accountId, ticket, destination, signal }) => {
     const Backend = await loadRdpBackend();
     signal.throwIfAborted();

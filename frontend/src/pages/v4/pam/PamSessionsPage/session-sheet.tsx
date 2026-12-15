@@ -87,8 +87,9 @@ const logBody = (log: TPamSessionLog) => {
 };
 
 const RdpReplay = lazy(() => import("./rdp-replay"));
+const WebAppReplay = lazy(() => import("./web-app-replay"));
 
-const SessionRecording = ({ session }: { session: TPamSession }) => {
+const RdpRecording = ({ session }: { session: TPamSession }) => {
   const {
     data: events = [],
     isPending,
@@ -112,6 +113,15 @@ const SessionRecording = ({ session }: { session: TPamSession }) => {
     </Suspense>
   );
 };
+
+const SessionRecording = ({ session }: { session: TPamSession }) =>
+  session.accountType === PamAccountType.WebApp ? (
+    <Suspense fallback={<Skeleton height={320} />}>
+      <WebAppReplay sessionId={session.id} isActive={session.status === PamSessionStatus.Active} />
+    </Suspense>
+  ) : (
+    <RdpRecording session={session} />
+  );
 
 const DESTRUCTIVE_PREFIXES = ["DROP ", "DELETE ", "TRUNCATE ", "ALTER "];
 const isDestructive = (text: string) =>
@@ -293,18 +303,19 @@ const SessionSummary = ({ session }: { session: TPamSession }) => {
   );
 };
 
-const isRdpSession = (session?: TPamSession) =>
+const isRecordedSession = (session?: TPamSession) =>
   session?.accountType === PamAccountType.Windows ||
-  session?.accountType === PamAccountType.WindowsAd;
+  session?.accountType === PamAccountType.WindowsAd ||
+  session?.accountType === PamAccountType.WebApp;
 
 const SessionMain = ({ session, error }: { session?: TPamSession; error: unknown }) => {
   if (session) {
-    const isRdp = isRdpSession(session);
+    const isRecorded = isRecordedSession(session);
     return (
       <Stack gap={12}>
         <Inline gap={8} align="center">
           <Heading level={3} size="subsection">
-            {isRdp ? "Session recording" : "Session logs"}
+            {isRecorded ? "Session recording" : "Session logs"}
           </Heading>
           {session.status === PamSessionStatus.Active && (
             <Badge tone="accent" dot>
@@ -312,7 +323,7 @@ const SessionMain = ({ session, error }: { session?: TPamSession; error: unknown
             </Badge>
           )}
         </Inline>
-        {isRdp ? <SessionRecording session={session} /> : <SessionLogs session={session} />}
+        {isRecorded ? <SessionRecording session={session} /> : <SessionLogs session={session} />}
       </Stack>
     );
   }
@@ -347,7 +358,7 @@ export const SessionSheet = ({
   const { data: accountTypes = [] } = pam.useAccountTypes();
   const { can } = pam.useAccountActions(session?.accountId ?? "", Boolean(session?.accountId));
   const meta = accountTypes.find((entry) => entry.type === session?.accountType);
-  const isRdp = isRdpSession(session);
+  const isRecorded = isRecordedSession(session);
   const canTerminate =
     session?.status === PamSessionStatus.Active &&
     (!session.accountId || can(PamResourcePermissionActions.TerminateSessions));
@@ -356,7 +367,7 @@ export const SessionSheet = ({
     <Sheet open={Boolean(sessionId)} onOpenChange={(open) => !open && onClose()}>
       <SheetContent size="xl">
         <SheetAside
-          mainLabel={isRdp ? "Recording" : "Logs"}
+          mainLabel={isRecorded ? "Recording" : "Logs"}
           media={meta && <ProviderLogo icon={meta.icon} alt={meta.name} />}
           title={session?.accountName ?? "Session"}
           description={session?.actorName}

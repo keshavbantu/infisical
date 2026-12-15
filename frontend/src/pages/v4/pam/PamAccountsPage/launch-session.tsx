@@ -17,7 +17,7 @@ import { Skeleton } from "@infisical/cipher/ui/skeleton";
 import { Snippet } from "@infisical/cipher/ui/snippet";
 import { Link, useParams } from "@tanstack/react-router";
 
-import type { TPamAccount } from "@app/hooks/api/pam";
+import { pamAccountTypeOpensFromCli, type TPamAccount } from "@app/hooks/api/pam";
 import { ProviderLogo } from "@app/pages/v4/components/provider-logo";
 
 import { useV4Adapter } from "../../data/adapters";
@@ -82,18 +82,20 @@ const useBrowserSupport = (account?: TPamAccount) => {
 const LaunchFooter = ({
   account,
   host,
-  hostMissing
+  hostMissing,
+  unavailableReason
 }: {
   account: TPamAccount;
   host?: string;
   hostMissing: boolean;
+  unavailableReason?: string;
 }) => {
   const go = useGo();
   const { orgId } = useParams({ strict: false }) as { orgId: string };
   return (
     <Inline justify="end">
-      {hostMissing ? (
-        <Button disabledReason="Choose a host first">Open in new tab</Button>
+      {unavailableReason || hostMissing ? (
+        <Button disabledReason={unavailableReason ?? "Choose a host first"}>Open in new tab</Button>
       ) : (
         <Button asChild>
           <Link
@@ -130,7 +132,9 @@ export const LaunchSessionSheet = ({
   const [choice, setChoice] = useState<LaunchChoice>({ method: "browser", host: "" });
   const current: LaunchChoice =
     choice.accountId === accountId ? choice : { method: "browser", host: "" };
-  const method: LaunchMethod = browserReason ? "cli" : current.method;
+  const opensFromCli = !account || pamAccountTypeOpensFromCli(account.accountType);
+  let method: LaunchMethod = browserReason ? "cli" : current.method;
+  if (!opensFromCli) method = "browser";
   const hosts = accountHosts(account);
   const host = hosts.length > 1 ? current.host || undefined : hosts[0];
   const choose = (patch: Partial<LaunchChoice>) => setChoice({ ...current, ...patch, accountId });
@@ -154,11 +158,13 @@ export const LaunchSessionSheet = ({
         <SheetBody>
           {account ? (
             <Stack gap={24}>
-              <MethodPicker
-                method={method}
-                browserReason={browserReason}
-                onChange={(next) => choose({ method: next })}
-              />
+              {opensFromCli && (
+                <MethodPicker
+                  method={method}
+                  browserReason={browserReason}
+                  onChange={(next) => choose({ method: next })}
+                />
+              )}
               {hosts.length > 1 && (
                 <Field label="Host">
                   <Combobox
@@ -180,7 +186,12 @@ export const LaunchSessionSheet = ({
         </SheetBody>
         {account && method === "browser" && (
           <SheetFooter>
-            <LaunchFooter account={account} host={host} hostMissing={hosts.length > 1 && !host} />
+            <LaunchFooter
+              account={account}
+              host={host}
+              hostMissing={hosts.length > 1 && !host}
+              unavailableReason={browserReason}
+            />
           </SheetFooter>
         )}
       </SheetContent>

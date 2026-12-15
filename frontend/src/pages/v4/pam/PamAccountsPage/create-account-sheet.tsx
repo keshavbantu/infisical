@@ -24,7 +24,7 @@ import {
 import {
   accountTypeRequiresRecording,
   gatewaySupportsAccountType,
-  PamAccountType,
+  isEnterprisePamAccountType,
   PamResourcePermissionActions,
   type TPamAccountTemplateWithCount
 } from "@app/hooks/api/pam";
@@ -464,8 +464,7 @@ export const CreateAccountSheet = ({
             disabledReason: templateStepBlocker,
             validate: () => {
               if (
-                (template?.type === PamAccountType.Windows ||
-                  template?.type === PamAccountType.WindowsAd) &&
+                isEnterprisePamAccountType(template?.type) &&
                 subscription?.enterprisePamAccount === false
               ) {
                 openUpgradeGate({

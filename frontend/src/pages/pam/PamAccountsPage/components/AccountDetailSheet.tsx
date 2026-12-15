@@ -54,6 +54,7 @@ import { gatewaysQueryKeys } from "@app/hooks/api/gateways/queries";
 import { useGetOrganizationGroups } from "@app/hooks/api/organization/queries";
 import {
   accountTypeRequiresRecording,
+  hasPamFieldValue,
   isRotatablePamAccountType,
   PamAccountAccessibilityIssue,
   PamAccountType,
@@ -880,7 +881,7 @@ const formatFieldValue = (field: TPamFieldDescriptor, value: unknown): ReactNode
 const fieldRows = (fields: TPamFieldDescriptor[] | undefined, source: Record<string, unknown>) =>
   (fields ?? [])
     .filter((f) => !f.secret)
-    .filter((f) => source[f.key] !== undefined && source[f.key] !== null && source[f.key] !== "")
+    .filter((f) => hasPamFieldValue(source[f.key]))
     .map((f) => ({ label: f.label, value: formatFieldValue(f, source[f.key]) }));
 
 export const AccountDetailSheet = ({ isOpen, accountId, onOpenChange }: Props) => {

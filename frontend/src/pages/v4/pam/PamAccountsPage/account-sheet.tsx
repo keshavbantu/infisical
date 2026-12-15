@@ -24,6 +24,7 @@ import { format } from "date-fns";
 
 import {
   accountTypeRequiresRecording,
+  hasPamFieldValue,
   PamAccountAccessibilityIssue,
   PamFieldWidget,
   PamResourcePermissionActions,
@@ -118,13 +119,7 @@ const AccountSummary = ({
       </Link>
     ],
     ...(metadata?.connectionFields ?? [])
-      .filter(
-        (field) =>
-          !field.secret &&
-          account.connectionDetails[field.key] !== undefined &&
-          account.connectionDetails[field.key] !== null &&
-          account.connectionDetails[field.key] !== ""
-      )
+      .filter((field) => !field.secret && hasPamFieldValue(account.connectionDetails[field.key]))
       .map((field): DataListItem => [
         field.label,
         fieldValue(field, account.connectionDetails[field.key])
