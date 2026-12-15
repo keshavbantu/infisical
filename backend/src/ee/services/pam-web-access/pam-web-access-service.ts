@@ -60,7 +60,7 @@ import {
 } from "../pam/pam-enums";
 import { checkAccountAccess } from "../pam/pam-permission";
 import { SESSION_HANDLERS } from "./pam-session-handlers";
-import { createSessionTerminationRegistry } from "./pam-web-access-fns";
+import { createSessionTerminationRegistry, webAccessTunnelProtocol } from "./pam-web-access-fns";
 import {
   DEFAULT_WEB_SESSION_DURATION_MS,
   MAX_WEB_SESSIONS_PER_USER,
@@ -697,7 +697,7 @@ export const pamWebAccessServiceFactory = ({
           return {
             gatewayDetails: attemptGatewayDetails,
             server: await setupGatewayProxy({
-              protocol: isRdp ? GatewayProxyProtocol.PamRdpBrowser : GatewayProxyProtocol.Pam,
+              protocol: webAccessTunnelProtocol(account.accountType),
               ...attemptGatewayDetails,
               longLived: true,
               eager: true
