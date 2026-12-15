@@ -140,7 +140,7 @@ export const createStreamDecoder = () => {
   return { push };
 };
 
-export const encodeInput = (message: TWebAppInput): Uint8Array | null => {
+export const encodeInput = (message: TWebAppInput): Uint8Array<ArrayBuffer> | null => {
   const body = new TextEncoder().encode(JSON.stringify(message));
   if (body.length > MAX_INPUT_BODY_BYTES) return null;
   const out = new Uint8Array(HEADER_BYTES + body.length);

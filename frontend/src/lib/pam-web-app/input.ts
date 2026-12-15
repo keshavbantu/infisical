@@ -63,7 +63,7 @@ export const createInputController = ({
   send,
   getRect
 }: {
-  send: (bytes: Uint8Array) => void;
+  send: (bytes: Uint8Array<ArrayBuffer>) => void;
   getRect: () => TRect;
 }) => {
   let page: TPageSize | null = null;
