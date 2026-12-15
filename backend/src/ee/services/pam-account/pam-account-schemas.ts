@@ -1,6 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import dns from "dns";
 import ConnectionString from "mongodb-connection-string-url";
+import net from "net";
 import RE2 from "re2";
 import { promisify } from "util";
 import { z } from "zod";
@@ -74,6 +75,57 @@ const delimitedStringList = z.preprocess(
   normalizeDelimitedStringList,
   z.array(z.string().trim().min(1).max(255).regex(hostPattern, "Must be a valid hostname or IP address")).min(1)
 );
+
+const WEB_APP_HOSTNAME_PORT = new RE2(/^([A-Za-z0-9_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_])?):([0-9]{1,5})$/);
+const WEB_APP_IPV6_PORT = new RE2(/^\[([0-9A-Fa-f:.]+)\]:([0-9]{1,5})$/);
+
+const isValidWebAppHostPort = (entry: string): boolean => {
+  const ipv6 = WEB_APP_IPV6_PORT.exec(entry);
+  const match = ipv6 ?? WEB_APP_HOSTNAME_PORT.exec(entry);
+  if (!match) return false;
+  if (ipv6 && !net.isIPv6(match[1])) return false;
+  const port = Number(match[2]);
+  return port >= 1 && port <= 65535;
+};
+
+const webAppUrl = z
+  .string()
+  .trim()
+  .max(2048)
+  .superRefine((value, ctx) => {
+    let parsed: URL;
+    try {
+      parsed = new URL(value);
+    } catch {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a full URL, like https://app.example.com" });
+      return;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "The URL must start with http:// or https://" });
+      return;
+    }
+    if (parsed.username || parsed.password) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "The URL can't contain a username or password. Enter them in the account's credentials instead."
+      });
+    }
+  });
+
+const webAppAllowedHosts = z
+  .preprocess(
+    normalizeDelimitedStringList,
+    z.array(
+      z
+        .string()
+        .trim()
+        .max(261)
+        .refine(isValidWebAppHostPort, (entry) => ({
+          message: `'${entry}' isn't a host:port. Use a hostname or IP with a port, like sso.example.com:443 or [::1]:8080.`
+        }))
+    )
+  )
+  .default([]);
 
 // A type that gained its authMethod discriminator after launch has stored rows without one,
 // which a discriminated union rejects outright. Defaulting it keeps them parsing
@@ -1035,6 +1087,35 @@ export const ACCOUNT_TYPE_CONFIGS = {
         tooltip: "A client secret for the service principal. Stored encrypted and never returned in read responses."
       }
     }
+  },
+
+  [PamAccountType.WebApp]: {
+    name: "Web App",
+    icon: "Web.png",
+    connectionDetails: z.object({
+      url: webAppUrl,
+      allowedHosts: webAppAllowedHosts
+    }),
+    credentials: z.object({
+      username: z.string().trim().min(1).max(255),
+      password: optionalTrimmedString
+    }),
+    sanitizedCredentials: z.object({
+      username: z.string()
+    }),
+    ui: {
+      url: {
+        label: "URL",
+        tooltip: "The page users open, like https://grafana.corp.example.com. Its own host and port are always allowed."
+      },
+      allowedHosts: {
+        label: "Allowed Hosts",
+        widget: PamFieldWidget.Textarea,
+        tooltip:
+          "Other addresses the app loads from, as host:port, one per line (like sso.corp.example.com:443). The session can't reach anything else."
+      },
+      password: { widget: PamFieldWidget.Password, secret: true }
+    }
   }
 } as const satisfies Partial<
   Record<
@@ -1148,7 +1229,11 @@ export const boundAccountInput = <T extends z.ZodTypeAny>(schema: T) =>
         ) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Must be a port from 1 to 65535" });
         }
-        if (field === "hosts" && Array.isArray(fieldValue) && fieldValue.length > ACCOUNT_INPUT_MAX_HOSTS) {
+        if (
+          (field === "hosts" || field === "allowedHosts") &&
+          Array.isArray(fieldValue) &&
+          fieldValue.length > ACCOUNT_INPUT_MAX_HOSTS
+        ) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [field],
@@ -1233,6 +1318,14 @@ export const extractGatewayTarget = async (
         };
       }
       return { host: firstHost, port: 27017 };
+    }
+    case PamAccountType.WebApp: {
+      const parsed = new URL((validated as { url: string }).url);
+      const defaultPort = parsed.protocol === "http:" ? 80 : 443;
+      return {
+        host: parsed.hostname.startsWith("[") ? parsed.hostname.slice(1, -1) : parsed.hostname,
+        port: parsed.port ? Number(parsed.port) : defaultPort
+      };
     }
     case PamAccountType.WindowsAd:
       return {
