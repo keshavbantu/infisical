@@ -129,6 +129,7 @@ export const openDemoWebApp = (): TWebAppSessionSocket => {
   window.setTimeout(() => {
     readyState = 1;
     emit(controlMessage({ type: "ready", ...DEMO_WEB_APP_PAGE }));
+    emit(controlMessage({ type: "page", url: DEMO_WEB_APP_URL }));
     sendFrame();
   }, 600);
 

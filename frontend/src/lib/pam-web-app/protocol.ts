@@ -12,7 +12,10 @@ const MAX_MESSAGE_BYTES = 16 * 1024 * 1024;
 
 export type TWebAppMouseButton = "left" | "middle" | "right";
 
+export type TWebAppNavigation = "back" | "forward" | "reload" | "home";
+
 export type TWebAppInput =
+  | { type: "navigate"; action: TWebAppNavigation }
   | {
       type: "mouse";
       action: "down" | "up" | "move";
@@ -35,6 +38,7 @@ export type TWebAppInput =
 export type TWebAppServerMessage =
   | { kind: "frame"; jpeg: Uint8Array }
   | { kind: "ready"; width: number; height: number }
+  | { kind: "page"; url: string }
   | { kind: "ended"; reason: string };
 
 export class WebAppProtocolError extends Error {
@@ -62,6 +66,9 @@ const parseControl = (body: Uint8Array): TWebAppServerMessage => {
       isPositiveInteger(message.height)
     ) {
       return { kind: "ready", width: message.width, height: message.height };
+    }
+    if (message.type === "page" && typeof message.url === "string") {
+      return { kind: "page", url: message.url };
     }
     if (message.type === "ended" && typeof message.reason === "string") {
       return { kind: "ended", reason: message.reason };

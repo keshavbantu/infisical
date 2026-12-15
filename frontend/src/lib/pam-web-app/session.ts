@@ -1,4 +1,4 @@
-import { createStreamDecoder } from "./protocol";
+import { createStreamDecoder, encodeInput, type TWebAppNavigation } from "./protocol";
 
 export interface TWebAppSessionSocket {
   binaryType: BinaryType;
@@ -15,6 +15,7 @@ export type TWebAppSessionEnd =
 
 type THandlers = {
   onReady: (page: { width: number; height: number }) => void;
+  onPage: (url: string) => void;
   onFrame: (jpeg: Uint8Array) => void;
   onEnd: (end: TWebAppSessionEnd) => void;
 };
@@ -71,6 +72,8 @@ export const attachWebAppSession = (
         handlers.onReady({ width: message.width, height: message.height });
       } else if (message.kind === "frame") {
         handlers.onFrame(message.jpeg);
+      } else if (message.kind === "page") {
+        handlers.onPage(message.url);
       } else {
         finish({ kind: "ended", reason: message.reason });
       }
@@ -88,9 +91,15 @@ export const attachWebAppSession = (
     );
   });
 
+  const send = (bytes: Uint8Array<ArrayBuffer>) => {
+    if (!finished && socket.readyState === OPEN) socket.send(bytes);
+  };
+
   return {
-    send: (bytes: Uint8Array<ArrayBuffer>) => {
-      if (!finished && socket.readyState === OPEN) socket.send(bytes);
+    send,
+    navigate: (action: TWebAppNavigation) => {
+      const bytes = encodeInput({ type: "navigate", action });
+      if (ready && bytes) send(bytes);
     },
     close: () => finish({ kind: "ended", reason: "You disconnected" })
   };

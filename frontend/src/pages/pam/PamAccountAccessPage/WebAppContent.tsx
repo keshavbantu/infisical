@@ -1,7 +1,8 @@
-import { TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, House, RotateCw, TriangleAlert } from "lucide-react";
 
-import { Button, PageLoader } from "@app/components/v3";
+import { Button, IconButton, PageLoader } from "@app/components/v3";
 import { TPamAccount } from "@app/hooks/api/pam";
+import type { TWebAppNavigation } from "@app/lib/pam-web-app/protocol";
 
 import { DisconnectedScreen } from "./DisconnectedScreen";
 import { useWebAppSession } from "./useWebAppSession";
@@ -22,8 +23,15 @@ const STATUS_BAR: Record<string, { label: string; dot: string }> = {
   error: { label: "Error", dot: "bg-danger" }
 };
 
+const NAVIGATION: { action: TWebAppNavigation; label: string; Icon: typeof House }[] = [
+  { action: "back", label: "Back", Icon: ArrowLeft },
+  { action: "forward", label: "Forward", Icon: ArrowRight },
+  { action: "reload", label: "Reload", Icon: RotateCw },
+  { action: "home", label: "Home", Icon: House }
+];
+
 export const WebAppContent = ({ account, reason, mfaSessionId }: Props) => {
-  const { canvasRef, status, disconnect, reconnect } = useWebAppSession({
+  const { canvasRef, status, pageUrl, navigate, disconnect, reconnect } = useWebAppSession({
     accountId: account.id,
     reason,
     mfaSessionId
@@ -32,6 +40,28 @@ export const WebAppContent = ({ account, reason, mfaSessionId }: Props) => {
 
   return (
     <div className="flex h-dvh w-screen flex-col bg-background">
+      {status.kind === "live" && (
+        <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-card px-2">
+          {NAVIGATION.map(({ action, label, Icon }) => (
+            <IconButton
+              key={action}
+              variant="ghost-muted"
+              size="xs"
+              aria-label={label}
+              title={label}
+              onClick={() => navigate(action)}
+            >
+              <Icon />
+            </IconButton>
+          ))}
+          <span
+            className="ml-1 min-w-0 flex-1 truncate rounded-sm bg-background px-3 py-1 font-mono text-xs text-muted"
+            title={pageUrl}
+          >
+            {pageUrl}
+          </span>
+        </div>
+      )}
       <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
         <canvas
           ref={canvasRef}

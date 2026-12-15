@@ -47,7 +47,7 @@ const frame = (...bytes: number[]) =>
 
 const setup = () => {
   const socket = new FakeSocket();
-  const handlers = { onReady: vi.fn(), onFrame: vi.fn(), onEnd: vi.fn() };
+  const handlers = { onReady: vi.fn(), onPage: vi.fn(), onFrame: vi.fn(), onEnd: vi.fn() };
   const session = attachWebAppSession(() => socket, handlers);
   return { socket, session, ...handlers };
 };
@@ -63,6 +63,19 @@ describe("attachWebAppSession", () => {
     socket.receive(frame(1));
     expect(onReady).toHaveBeenCalledWith({ width: 1280, height: 800 });
     expect(onFrame).toHaveBeenCalledWith(new Uint8Array([0xff, 0xd8, 1]));
+  });
+
+  test("reports the current page and sends navigation once ready", () => {
+    const { socket, session, onPage } = setup();
+    session.navigate("back");
+    expect(socket.sent).toHaveLength(0);
+    socket.receive(control({ type: "ready", width: 1280, height: 800 }));
+    socket.receive(control({ type: "page", url: "https://app.corp/orders" }));
+    expect(onPage).toHaveBeenCalledWith("https://app.corp/orders");
+    session.navigate("back");
+    expect(new TextDecoder().decode(socket.sent[0].subarray(5))).toBe(
+      '{"type":"navigate","action":"back"}'
+    );
   });
 
   test("ends with the gateway's reason", () => {

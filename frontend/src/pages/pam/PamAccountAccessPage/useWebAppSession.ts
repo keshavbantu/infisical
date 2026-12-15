@@ -4,6 +4,7 @@ import axios from "axios";
 import { apiRequest } from "@app/config/request";
 import { createLatestFrameRenderer, decodeJpeg } from "@app/lib/pam-web-app/frame-renderer";
 import { createInputController } from "@app/lib/pam-web-app/input";
+import type { TWebAppNavigation } from "@app/lib/pam-web-app/protocol";
 import { attachWebAppSession, type TWebAppSessionEnd } from "@app/lib/pam-web-app/session";
 import { getAccessErrorMessage } from "@app/pages/pam/access-error";
 import { extractMfaSessionId, useMfaChallenge } from "@app/pages/pam/components/useMfaChallenge";
@@ -44,6 +45,8 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
   const runMfaChallenge = useMfaChallenge();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<TWebAppSessionStatus>({ kind: "connecting" });
+  const [pageUrl, setPageUrl] = useState("");
+  const navigateRef = useRef<((action: TWebAppNavigation) => void) | null>(null);
   const disposeRef = useRef<(() => void) | null>(null);
   const closeRef = useRef<(() => void) | null>(null);
   const generationRef = useRef(0);
@@ -115,6 +118,7 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
         setStatus({ kind: "live" });
         canvas.focus();
       },
+      onPage: setPageUrl,
       onFrame: (jpeg) => renderer.push(jpeg),
       onEnd: (end) => {
         input.stop();
@@ -165,6 +169,10 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
     ];
     listeners.forEach(([type, fn]) => canvas.addEventListener(type, fn, { passive: false }));
 
+    navigateRef.current = (action) => {
+      session?.navigate(action);
+      canvas.focus();
+    };
     closeRef.current = () => session?.close();
     disposeRef.current = () => {
       listeners.forEach(([type, fn]) => canvas.removeEventListener(type, fn));
@@ -215,6 +223,8 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
   return {
     canvasRef,
     status,
+    pageUrl,
+    navigate: (action: TWebAppNavigation) => navigateRef.current?.(action),
     disconnect: () => closeRef.current?.(),
     reconnect: () => {
       connect().catch(handleConnectError);

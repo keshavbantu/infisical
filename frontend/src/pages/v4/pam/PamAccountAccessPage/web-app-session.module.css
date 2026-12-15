@@ -1,0 +1,16 @@
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+}
+.address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--cipher-type-mono-font-family);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
