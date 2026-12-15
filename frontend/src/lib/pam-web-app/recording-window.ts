@@ -1,6 +1,6 @@
-import { frameIndexAt, TReplayTimeline } from "./replay-timeline";
+import { CLICK_VISIBLE_MS, clicksAt, frameIndexAt, TReplayTimeline } from "./replay-timeline";
 
-export const PREFETCH_AHEAD_MS = 10_000;
+const PREFETCH_AHEAD_MS = 10_000;
 export const MAX_LOOKBACK_CHUNKS = 20;
 export const MAX_LOADED_BYTES = 256 * 1024 * 1024;
 
@@ -10,8 +10,6 @@ export type TChunkMeta = {
   endElapsedMs: number;
   ciphertextBytes: number;
 };
-
-export type TChunkTimeline = Omit<TReplayTimeline, "durationMs">;
 
 const lastStartedAtOrBefore = (chunks: TChunkMeta[], ms: number) => {
   let found = -1;
@@ -28,7 +26,7 @@ export const chunksCovering = (chunks: TChunkMeta[], fromMs: number, toMs: numbe
   return fallback >= 0 ? [chunks[fallback]] : [];
 };
 
-export type TResolvedFrame =
+type TResolvedFrame =
   | { kind: "frame"; key: string; payload: string }
   | { kind: "need"; chunkIndex: number }
   | { kind: "none" };
@@ -36,7 +34,7 @@ export type TResolvedFrame =
 export const resolveFrame = (
   chunks: TChunkMeta[],
   ms: number,
-  getTimeline: (chunkIndex: number) => TChunkTimeline | undefined
+  getTimeline: (chunkIndex: number) => TReplayTimeline | undefined
 ): TResolvedFrame => {
   let position = lastStartedAtOrBefore(chunks, ms);
   for (let looked = 0; position >= 0 && looked < MAX_LOOKBACK_CHUNKS; looked += 1) {
@@ -68,16 +66,36 @@ export const resolveFrame = (
   return { kind: "none" };
 };
 
+// The chunk the current picture is waiting for comes first, then the ones about to play.
+export const chunksToLoad = (chunks: TChunkMeta[], ms: number, resolved: TResolvedFrame) => {
+  const neededIndex = resolved.kind === "need" ? resolved.chunkIndex : null;
+  return [
+    ...chunks.filter((c) => c.chunkIndex === neededIndex),
+    ...chunksCovering(chunks, ms, ms + PREFETCH_AHEAD_MS).filter(
+      (c) => c.chunkIndex !== neededIndex
+    )
+  ];
+};
+
+export const visibleClicks = (
+  chunks: TChunkMeta[],
+  ms: number,
+  getTimeline: (chunkIndex: number) => TReplayTimeline | undefined
+) =>
+  chunksCovering(chunks, ms - CLICK_VISIBLE_MS, ms).flatMap((c) =>
+    clicksAt(getTimeline(c.chunkIndex)?.clicks ?? [], ms)
+  );
+
 export const createChunkStore = ({
   load,
   maxBytes,
   onChange
 }: {
-  load: (chunk: TChunkMeta) => Promise<TChunkTimeline>;
+  load: (chunk: TChunkMeta) => Promise<TReplayTimeline>;
   maxBytes: number;
   onChange: () => void;
 }) => {
-  const loaded = new Map<number, { timeline: TChunkTimeline; bytes: number; wantedAt: number }>();
+  const loaded = new Map<number, { timeline: TReplayTimeline; bytes: number; wantedAt: number }>();
   const errors = new Map<number, string>();
   let wanted: TChunkMeta[] = [];
   let wantedSet = new Set<number>();

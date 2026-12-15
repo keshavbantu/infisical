@@ -45,7 +45,7 @@ export const isRotatablePamAccountType = (type: PamAccountType | string) =>
   (ROTATABLE_PAM_ACCOUNT_TYPES as string[]).includes(type);
 
 // Mirrors the PamEnterpriseAccounts check in backend/src/ee/services/pam-account/pam-account-service.ts.
-export const ENTERPRISE_PAM_ACCOUNT_TYPES = [
+const ENTERPRISE_PAM_ACCOUNT_TYPES = [
   PamAccountType.Windows,
   PamAccountType.WindowsAd,
   PamAccountType.WebApp
@@ -54,7 +54,7 @@ export const ENTERPRISE_PAM_ACCOUNT_TYPES = [
 export const isEnterprisePamAccountType = (type: PamAccountType | string | undefined) =>
   type !== undefined && (ENTERPRISE_PAM_ACCOUNT_TYPES as string[]).includes(type);
 
-// Mirrors assertAccountOpensFromCli in backend/src/ee/services/pam-session/pam-session-fns.ts.
+// Mirrors the web app refusal in backend/src/ee/services/pam-session/pam-session-service.ts.
 export const pamAccountTypeOpensFromCli = (type: PamAccountType | string) =>
   type !== PamAccountType.WebApp;
 

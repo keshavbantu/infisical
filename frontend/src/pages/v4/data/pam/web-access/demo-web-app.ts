@@ -1,7 +1,7 @@
 import { WebAppMessageType } from "@app/lib/pam-web-app/protocol";
 import type { TWebAppSessionSocket } from "@app/lib/pam-web-app/session";
 
-export const DEMO_WEB_APP_PAGE = { width: 1280, height: 800 };
+const DEMO_WEB_APP_PAGE = { width: 1280, height: 800 };
 export const DEMO_WEB_APP_URL = "https://grafana.internal.example.com/d/ops";
 
 const ROWS = ["api-gateway", "billing-worker", "checkout", "search-indexer", "notifications"];
@@ -22,7 +22,7 @@ const PANEL: TPixel = [255, 255, 255];
 
 const css = ([red, green, blue]: TPixel) => `rgb(${red} ${green} ${blue})`;
 
-export type TDemoWebAppState = { selectedRow: number; cursor?: { x: number; y: number } };
+type TDemoWebAppState = { selectedRow: number; cursor?: { x: number; y: number } };
 
 const paint = (context: CanvasRenderingContext2D, { selectedRow, cursor }: TDemoWebAppState) => {
   const { width, height } = DEMO_WEB_APP_PAGE;
@@ -61,7 +61,7 @@ const paint = (context: CanvasRenderingContext2D, { selectedRow, cursor }: TDemo
   }
 };
 
-export const rowAt = (y: number) => {
+const rowAt = (y: number) => {
   const index = Math.floor((y - ROW_TOP) / ROW_HEIGHT);
   return index >= 0 && index < ROWS.length ? index : null;
 };

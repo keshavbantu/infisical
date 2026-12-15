@@ -1,81 +1,70 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { parseWebAppRecordingEvent, TWebAppRecordingEvent } from "@app/lib/pam-web-app/recording";
 import {
   createChunkStore,
   MAX_LOADED_BYTES,
-  TChunkMeta,
-  TChunkTimeline
+  type TChunkMeta
 } from "@app/lib/pam-web-app/recording-window";
 import { buildReplayTimeline } from "@app/lib/pam-web-app/replay-timeline";
 
 import { decryptOneChunk, detectChunkGaps, importSessionKeyFromBase64 } from "./decrypt";
-import { useGetPamSessionPlayback } from "./queries";
-import type { TPamPlaybackChunk, TPamSessionPlayback } from "./types";
+import { fallbackUrlBuilderFor, useGetPamSessionPlayback } from "./queries";
+import type { TPamSessionPlayback } from "./types";
 
 type TChunkStore = ReturnType<typeof createChunkStore>;
 
-const fallbackUrlFor = (sessionId: string) => (chunkIndex: number) =>
-  `/api/v1/pam/sessions/${sessionId}/chunks/${chunkIndex}/ciphertext`;
-
 export const useWebAppRecording = (sessionId: string, isActive: boolean) => {
-  const playbackQuery = useGetPamSessionPlayback(sessionId, Boolean(sessionId), isActive);
-  const playback = playbackQuery.data;
-  const playbackRef = useRef<TPamSessionPlayback | undefined>(playback);
-  const refetchRef = useRef(playbackQuery.refetch);
+  const {
+    data: playback,
+    refetch,
+    isPending,
+    error
+  } = useGetPamSessionPlayback(sessionId, true, isActive);
+  const playbackRef = useRef(playback);
   const [store, setStore] = useState<TChunkStore | null>(null);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     playbackRef.current = playback;
-    refetchRef.current = playbackQuery.refetch;
-  }, [playback, playbackQuery.refetch]);
+  }, [playback]);
 
   const sessionKeyB64 = playback?.sessionKey;
   useEffect(() => {
     if (!sessionKeyB64) return undefined;
     let cancelled = false;
     let created: TChunkStore | null = null;
-    const fallbackUrlBuilder = fallbackUrlFor(sessionId);
 
-    const decryptChunk = async (sessionKey: CryptoKey, chunk: TPamPlaybackChunk) => {
-      const { current } = playbackRef;
+    const decryptChunk = (
+      sessionKey: CryptoKey,
+      chunkIndex: number,
+      from?: TPamSessionPlayback
+    ) => {
+      const chunk = from?.chunks.find((c) => c.chunkIndex === chunkIndex);
+      if (!from || !chunk) throw new Error(`Chunk ${chunkIndex} is no longer in the recording`);
       return decryptOneChunk({
         chunk,
         sessionKey,
-        projectId: current?.projectId ?? "",
+        projectId: from.projectId,
         sessionId,
-        fallbackUrlBuilder,
-        linkError: current?.playbackLinkError
+        fallbackUrlBuilder: fallbackUrlBuilderFor(sessionId),
+        linkError: from.playbackLinkError
       });
     };
 
     importSessionKeyFromBase64(sessionKeyB64)
       .then((sessionKey) => {
         if (cancelled) return;
-        const findChunk = (index: number) =>
-          playbackRef.current?.chunks.find((c) => c.chunkIndex === index);
-
-        const load = async (meta: TChunkMeta): Promise<TChunkTimeline> => {
-          const chunk = findChunk(meta.chunkIndex);
-          if (!chunk) throw new Error(`Chunk ${meta.chunkIndex} is no longer in the recording`);
-          let result = await decryptChunk(sessionKey, chunk);
+        const load = async ({ chunkIndex }: TChunkMeta) => {
+          let result = await decryptChunk(sessionKey, chunkIndex, playbackRef.current);
           // Storage links expire a few minutes after the playback list is fetched, and a long
           // recording is watched for longer than that, so a failed download gets fresh links once.
           if (!result.ok && result.reason === "fetch") {
-            await refetchRef.current();
-            const refreshed = findChunk(meta.chunkIndex);
-            if (refreshed) result = await decryptChunk(sessionKey, refreshed);
+            const { data: refreshed } = await refetch();
+            result = await decryptChunk(sessionKey, chunkIndex, refreshed);
           }
           if (!result.ok) throw new Error(result.message);
-          const parsed: TWebAppRecordingEvent[] = [];
-          result.events.forEach((event) => {
-            const ev = parseWebAppRecordingEvent(event);
-            if (ev) parsed.push(ev);
-          });
-          const { frames, clicks, navigations } = buildReplayTimeline(parsed);
-          return { frames, clicks, navigations };
+          return buildReplayTimeline(result.events);
         };
 
         created = createChunkStore({
@@ -94,18 +83,10 @@ export const useWebAppRecording = (sessionId: string, isActive: boolean) => {
       created?.stop();
       setStore(null);
     };
-  }, [sessionId, sessionKeyB64]);
+  }, [sessionId, sessionKeyB64, refetch]);
 
   const chunks = useMemo<TChunkMeta[]>(
-    () =>
-      [...(playback?.chunks ?? [])]
-        .sort((a, b) => a.chunkIndex - b.chunkIndex)
-        .map(({ chunkIndex, startElapsedMs, endElapsedMs, ciphertextBytes }) => ({
-          chunkIndex,
-          startElapsedMs,
-          endElapsedMs,
-          ciphertextBytes
-        })),
+    () => [...(playback?.chunks ?? [])].sort((a, b) => a.chunkIndex - b.chunkIndex),
     [playback?.chunks]
   );
 
@@ -121,8 +102,8 @@ export const useWebAppRecording = (sessionId: string, isActive: boolean) => {
     durationMs,
     missingChunks,
     version,
-    isLoadingList: playbackQuery.isPending,
-    error: keyError ?? (playbackQuery.error ? (playbackQuery.error as Error).message : null)
+    isLoadingList: isPending,
+    error: keyError ?? error?.message ?? null
   };
 };
 

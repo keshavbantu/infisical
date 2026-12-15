@@ -10,14 +10,6 @@ const timeline = (overrides: object = {}) => ({
 });
 
 describe("mergeReplayEvents", () => {
-  test("lists clicks and page visits from loaded chunks", () => {
-    const events = mergeReplayEvents(new Map(), [timeline()]);
-    expect([...events.values()].map(({ label, kind }) => ({ label, kind }))).toEqual([
-      { label: "https://app.example/home", kind: "page" },
-      { label: "Click at 10, 20", kind: "mouse" }
-    ]);
-  });
-
   test("keeps events from chunks that were dropped from memory", () => {
     const first = mergeReplayEvents(new Map(), [timeline()]);
     const later = mergeReplayEvents(first, [

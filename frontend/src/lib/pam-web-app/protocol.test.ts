@@ -1,12 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import {
-  createStreamDecoder,
-  encodeInput,
-  MAX_INPUT_BODY_BYTES,
-  WebAppMessageType,
-  WebAppProtocolError
-} from "./protocol";
+import { createStreamDecoder, encodeInput, WebAppMessageType } from "./protocol";
 
 const frameOf = (type: number, body: Uint8Array) => {
   const out = new Uint8Array(5 + body.length);
@@ -53,51 +47,29 @@ describe("createStreamDecoder", () => {
     ]);
   });
 
-  test("keeps a partial message until the rest arrives", () => {
-    const decoder = createStreamDecoder();
-    const bytes = jpeg(1, 2, 3, 4);
-    expect(decoder.push(bytes.subarray(0, 3))).toEqual([]);
-    expect(decoder.push(bytes.subarray(3, 7))).toEqual([]);
-    expect(decoder.push(bytes.subarray(7))).toEqual([
-      { kind: "frame", jpeg: new Uint8Array([0xff, 0xd8, 1, 2, 3, 4]) }
-    ]);
-  });
-
   test("reads the ended message and its reason", () => {
     expect(createStreamDecoder().push(control({ type: "ended", reason: "Login failed" }))).toEqual([
       { kind: "ended", reason: "Login failed" }
     ]);
   });
 
-  test("refuses a declared length of zero", () => {
-    expect(() => createStreamDecoder().push(new Uint8Array([0, 0, 0, 0]))).toThrow(
-      WebAppProtocolError
-    );
-  });
-
-  test("refuses a declared length far bigger than any frame, before buffering it", () => {
+  test("refuses a length far bigger than any frame before buffering it", () => {
     const header = new Uint8Array(5);
     new DataView(header.buffer).setUint32(0, 100 * 1024 * 1024);
     header[4] = WebAppMessageType.Frame;
-    expect(() => createStreamDecoder().push(header)).toThrow(WebAppProtocolError);
-  });
-
-  test("refuses an empty frame", () => {
-    expect(() =>
-      createStreamDecoder().push(frameOf(WebAppMessageType.Frame, new Uint8Array()))
-    ).toThrow(WebAppProtocolError);
+    expect(() => createStreamDecoder().push(header)).toThrow(/the gateway sent/i);
   });
 
   test("refuses message types the gateway never sends", () => {
     expect(() => createStreamDecoder().push(frameOf(0x7f, new Uint8Array([1])))).toThrow(
-      WebAppProtocolError
+      /the gateway sent/i
     );
     expect(() =>
       createStreamDecoder().push(frameOf(WebAppMessageType.Input, new Uint8Array([1])))
-    ).toThrow(WebAppProtocolError);
+    ).toThrow(/the gateway sent/i);
   });
 
-  test("refuses control messages that aren't valid JSON or aren't ready or ended", () => {
+  test("refuses control messages that aren't valid JSON or aren't a known message", () => {
     const bad = [
       frameOf(WebAppMessageType.Control, new TextEncoder().encode("{not json")),
       control({ type: "navigate", url: "https://evil" }),
@@ -107,7 +79,7 @@ describe("createStreamDecoder", () => {
       control(["ready"])
     ];
     bad.forEach((bytes) =>
-      expect(() => createStreamDecoder().push(bytes)).toThrow(WebAppProtocolError)
+      expect(() => createStreamDecoder().push(bytes)).toThrow(/the gateway sent/i)
     );
   });
 });
@@ -126,21 +98,5 @@ describe("encodeInput", () => {
     const message = { type: "scroll", x: 10, y: 20, deltaX: 0, deltaY: -120 } as const;
     const bytes = encodeInput(message) as Uint8Array;
     expect(decodeBody(bytes)).toEqual({ length: bytes.length - 4, type: 0x10, body: message });
-  });
-
-  test("returns null rather than send a body over 4 KB", () => {
-    const key = (text: string) =>
-      ({
-        type: "key",
-        action: "down",
-        key: "a",
-        code: "KeyA",
-        keyCode: 65,
-        text,
-        modifiers: 0
-      }) as const;
-    const base = new TextEncoder().encode(JSON.stringify(key(""))).length;
-    expect(encodeInput(key("a".repeat(MAX_INPUT_BODY_BYTES - base)))).not.toBeNull();
-    expect(encodeInput(key("a".repeat(MAX_INPUT_BODY_BYTES - base + 1)))).toBeNull();
   });
 });

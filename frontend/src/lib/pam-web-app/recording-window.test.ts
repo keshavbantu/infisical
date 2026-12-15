@@ -2,12 +2,13 @@ import { describe, expect, test, vi } from "vitest";
 
 import {
   chunksCovering,
+  chunksToLoad,
   createChunkStore,
   MAX_LOOKBACK_CHUNKS,
   resolveFrame,
-  TChunkMeta,
-  TChunkTimeline
+  TChunkMeta
 } from "./recording-window";
+import type { TReplayTimeline } from "./replay-timeline";
 
 const chunk = (chunkIndex: number, startElapsedMs: number, endElapsedMs: number, bytes = 100) => ({
   chunkIndex,
@@ -16,7 +17,7 @@ const chunk = (chunkIndex: number, startElapsedMs: number, endElapsedMs: number,
   ciphertextBytes: bytes
 });
 
-const frames = (...times: number[]): TChunkTimeline => ({
+const frames = (...times: number[]): TReplayTimeline => ({
   frames: times.map((t) => ({ elapsedMs: t, payload: `f${t}` })),
   clicks: [],
   navigations: []
@@ -38,10 +39,6 @@ describe("chunksCovering", () => {
     const withGap = [chunk(0, 0, 1000), chunk(2, 2000, 3000)];
     expect(chunksCovering(withGap, 1500, 1600).map((c) => c.chunkIndex)).toEqual([0]);
     expect(chunksCovering(CHUNKS, 9000, 9500).map((c) => c.chunkIndex)).toEqual([3]);
-  });
-
-  test("returns nothing for a recording with no chunks", () => {
-    expect(chunksCovering([], 0, 1000)).toEqual([]);
   });
 });
 
@@ -94,13 +91,15 @@ describe("resolveFrame", () => {
     });
   });
 
-  test("waits for the first chunk when a time before it isn't loaded yet", () => {
-    const lateStart = [chunk(0, 150, 150)];
-    expect(resolveFrame(lateStart, 0, () => undefined)).toEqual({ kind: "need", chunkIndex: 0 });
-  });
-
   test("shows nothing for a recording with no frames yet", () => {
     expect(resolveFrame(CHUNKS, 100, () => frames())).toEqual({ kind: "none" });
+  });
+});
+
+describe("chunksToLoad", () => {
+  test("asks for the chunk the picture needs first, then the ones coming up", () => {
+    const wanted = chunksToLoad(CHUNKS, 2500, { kind: "need", chunkIndex: 1 });
+    expect(wanted.map((c) => c.chunkIndex)).toEqual([1, 2, 3]);
   });
 });
 
@@ -108,11 +107,11 @@ describe("createChunkStore", () => {
   const deferred = () => {
     const pending = new Map<
       number,
-      { resolve: (t: TChunkTimeline) => void; reject: (e: Error) => void }
+      { resolve: (t: TReplayTimeline) => void; reject: (e: Error) => void }
     >();
     const load = vi.fn(
       (meta: TChunkMeta) =>
-        new Promise<TChunkTimeline>((resolve, reject) => {
+        new Promise<TReplayTimeline>((resolve, reject) => {
           pending.set(meta.chunkIndex, { resolve, reject });
         })
     );

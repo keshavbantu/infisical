@@ -190,7 +190,7 @@ export const LaunchSessionSheet = ({
               account={account}
               host={host}
               hostMissing={hosts.length > 1 && !host}
-              unavailableReason={opensFromCli ? undefined : browserReason}
+              unavailableReason={browserReason}
             />
           </SheetFooter>
         )}

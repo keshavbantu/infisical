@@ -1,64 +1,60 @@
 import { describe, expect, test } from "vitest";
 
-import type { TWebAppRecordingEvent } from "./recording";
 import { buildReplayTimeline, clicksAt, createReplayClock, frameIndexAt } from "./replay-timeline";
 
-const frame = (elapsedMs: number, payload = `f${elapsedMs}`): TWebAppRecordingEvent => ({
-  type: "frame",
-  elapsedMs,
-  payload
-});
-const click = (elapsedMs: number, x: number, y: number): TWebAppRecordingEvent => ({
-  type: "mouse",
-  elapsedMs,
-  action: "down",
-  x,
-  y,
-  button: "left"
+const entry = (data: unknown, channelType = "web") => ({
+  timestamp: "2026-12-15T10:00:00Z",
+  eventType: "web",
+  channelType,
+  elapsedTime: 1,
+  data: btoa(JSON.stringify(data))
 });
 
 describe("buildReplayTimeline", () => {
-  test("orders frames, keeps clicks and pages visited, and measures the duration", () => {
-    const timeline = buildReplayTimeline([
-      frame(200),
-      click(150, 5, 6),
-      frame(0),
-      { type: "mouse", elapsedMs: 160, action: "move", x: 1, y: 1, button: "left" },
-      { type: "navigation", elapsedMs: 50, url: "https://app.corp/" },
-      { type: "key", elapsedMs: 300, action: "down", key: "", code: "", masked: true }
-    ]);
-    expect(timeline.frames.map((f) => f.elapsedMs)).toEqual([0, 200]);
-    expect(timeline.clicks).toEqual([{ elapsedMs: 150, x: 5, y: 6 }]);
-    expect(timeline.navigations).toEqual([{ elapsedMs: 50, url: "https://app.corp/" }]);
-    expect(timeline.durationMs).toBe(300);
+  test("keeps frames, mouse presses and page changes, with their times in milliseconds", () => {
+    expect(
+      buildReplayTimeline([
+        entry({ type: "navigation", url: "https://app.corp/", elapsedNs: 50e6 }),
+        entry({ type: "frame", payload: "/9j/AA==", elapsedNs: 1.5e9 }),
+        entry({ type: "mouse", action: "move", x: 1, y: 1, button: "left", elapsedNs: 2e9 }),
+        entry({ type: "mouse", action: "down", x: 5, y: 6, button: "left", elapsedNs: 2e9 }),
+        entry({ type: "key", action: "down", masked: true, elapsedNs: 3e9 })
+      ])
+    ).toEqual({
+      frames: [{ elapsedMs: 1500, payload: "/9j/AA==" }],
+      clicks: [{ elapsedMs: 2000, x: 5, y: 6 }],
+      navigations: [{ elapsedMs: 50, url: "https://app.corp/" }]
+    });
   });
 
-  test("an empty recording has no frames and no length", () => {
-    expect(buildReplayTimeline([])).toMatchObject({ frames: [], durationMs: 0 });
+  test("skips types it doesn't know, other channels, and data it can't read", () => {
+    expect(
+      buildReplayTimeline([
+        entry({ type: "clipboard", text: "x", elapsedNs: 0 }),
+        entry({ type: "frame", payload: "x", elapsedNs: 0 }, "rdp"),
+        { ...entry({}), data: "%%%not-base64" },
+        null
+      ])
+    ).toEqual({ frames: [], clicks: [], navigations: [] });
   });
 });
 
 describe("frameIndexAt", () => {
-  const { frames } = buildReplayTimeline([frame(100), frame(200), frame(400)]);
+  const frames = [100, 200, 400].map((elapsedMs) => ({ elapsedMs, payload: "" }));
 
-  test("shows nothing before the first frame", () => {
-    expect(frameIndexAt(frames, 0)).toBe(-1);
+  test("finds the last frame at or before the time, or -1 before the first", () => {
     expect(frameIndexAt(frames, 99)).toBe(-1);
-  });
-
-  test("shows the last frame at or before the time", () => {
     expect(frameIndexAt(frames, 100)).toBe(0);
     expect(frameIndexAt(frames, 399)).toBe(1);
-    expect(frameIndexAt(frames, 400)).toBe(2);
-  });
-
-  test("keeps the last frame past the end", () => {
     expect(frameIndexAt(frames, 10_000)).toBe(2);
   });
 });
 
 describe("clicksAt", () => {
-  const { clicks } = buildReplayTimeline([click(1000, 10, 20), click(1300, 30, 40)]);
+  const clicks = [
+    { elapsedMs: 1000, x: 10, y: 20 },
+    { elapsedMs: 1300, x: 30, y: 40 }
+  ];
 
   test("shows a click from the moment it happens, fading out", () => {
     expect(clicksAt(clicks, 999)).toEqual([]);

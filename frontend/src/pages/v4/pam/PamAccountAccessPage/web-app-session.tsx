@@ -48,24 +48,16 @@ export const WebAppSession = ({
   const [error, setError] = useState<string>();
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [pageUrl, setPageUrl] = useState("");
-  const navigateRef = useRef<((action: TWebAppNavigation) => void) | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const generationRef = useRef(0);
   const mfaRef = useRef(mfaSessionId);
-  const closeRef = useRef<(() => void) | null>(null);
+  const sessionRef = useRef<ReturnType<typeof attachWebAppSession> | null>(null);
   const inputRef = useRef<ReturnType<typeof createInputController> | null>(null);
   // Cipher's pointer events don't carry modifier keys, so the last key event's are reused.
   const modifiersRef = useRef(NO_MODIFIERS);
 
-  const teardown = () => {
-    closeRef.current?.();
-    closeRef.current = null;
-    inputRef.current = null;
-    navigateRef.current = null;
-  };
-
   const connect = async () => {
-    teardown();
+    sessionRef.current?.close();
     generationRef.current += 1;
     const generation = generationRef.current;
     const isCurrent = () => generation === generationRef.current;
@@ -95,13 +87,13 @@ export const WebAppSession = ({
         decode: decodeJpeg,
         draw: (image) => canvasRef.current?.getContext("2d")?.drawImage(image, 0, 0)
       });
-      let session: ReturnType<typeof attachWebAppSession> | null = null;
       // Cipher already scales pointer positions to page pixels, so the frame is the page itself.
       const input = createInputController({
-        send: (bytes) => session?.send(bytes),
+        send: (bytes) => sessionRef.current?.send(bytes),
         getRect: () => ({ left: 0, top: 0, ...pageSize })
       });
-      session = attachWebAppSession(() => webAccess.openWebApp({ accountId: account.id, ticket }), {
+      const openSocket = () => webAccess.openWebApp({ accountId: account.id, ticket });
+      sessionRef.current = attachWebAppSession(openSocket, {
         onReady: (size) => {
           if (!isCurrent()) return;
           pageSize = size;
@@ -117,18 +109,11 @@ export const WebAppSession = ({
           input.stop();
           renderer.stop();
           if (!isCurrent()) return;
-          inputRef.current = null;
           setStatus("error");
           setError(endMessage(end));
         }
       });
       inputRef.current = input;
-      navigateRef.current = (action) => session?.navigate(action);
-      closeRef.current = () => {
-        input.stop();
-        renderer.stop();
-        session?.close();
-      };
     } catch (connectError) {
       if (!isCurrent()) return;
       let text = "Couldn't start the web app session.";
@@ -150,7 +135,7 @@ export const WebAppSession = ({
     return () => {
       window.clearTimeout(startTimer);
       generationRef.current += 1;
-      teardown();
+      sessionRef.current?.close();
     };
   }, []);
 
@@ -166,7 +151,7 @@ export const WebAppSession = ({
               icon={icon}
               iconOnly
               aria-label={label}
-              onClick={() => navigateRef.current?.(action)}
+              onClick={() => sessionRef.current?.navigate(action)}
             />
           ))}
           <span className={styles.address} title={pageUrl}>
@@ -218,7 +203,7 @@ export const WebAppSession = ({
         }}
         onDisconnect={() => {
           generationRef.current += 1;
-          teardown();
+          sessionRef.current?.close();
           setStatus("disconnected");
         }}
         onReconnect={connect}

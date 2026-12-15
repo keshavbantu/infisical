@@ -55,7 +55,7 @@ export type PlaybackDecryptState = {
   sessionComplete: boolean;
 };
 
-const fallbackUrlBuilderFor = (sessionId: string) => (chunkIndex: number) =>
+export const fallbackUrlBuilderFor = (sessionId: string) => (chunkIndex: number) =>
   `/api/v1/pam/sessions/${sessionId}/chunks/${chunkIndex}/ciphertext`;
 
 export const useDecryptedSessionLogs = (

@@ -46,9 +46,8 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<TWebAppSessionStatus>({ kind: "connecting" });
   const [pageUrl, setPageUrl] = useState("");
-  const navigateRef = useRef<((action: TWebAppNavigation) => void) | null>(null);
+  const sessionRef = useRef<ReturnType<typeof attachWebAppSession> | null>(null);
   const disposeRef = useRef<(() => void) | null>(null);
-  const closeRef = useRef<(() => void) | null>(null);
   const generationRef = useRef(0);
 
   const requestTicket = useCallback(
@@ -104,13 +103,12 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
       decode: decodeJpeg,
       draw: (image) => context?.drawImage(image, 0, 0, canvas.width, canvas.height)
     });
-    let session: ReturnType<typeof attachWebAppSession> | null = null;
     const input = createInputController({
-      send: (bytes) => session?.send(bytes),
+      send: (bytes) => sessionRef.current?.send(bytes),
       getRect: () => canvas.getBoundingClientRect()
     });
 
-    session = attachWebAppSession(() => new WebSocket(socketUrl), {
+    const session = attachWebAppSession(() => new WebSocket(socketUrl), {
       onReady: (page) => {
         canvas.width = page.width;
         canvas.height = page.height;
@@ -126,6 +124,7 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
         setStatus(end);
       }
     });
+    sessionRef.current = session;
 
     const onPointer = (action: "down" | "up" | "move") => (event: PointerEvent) => {
       if (action === "down") {
@@ -156,29 +155,20 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
         keyCode: event.keyCode
       });
     };
-    const onContextMenu = (event: Event) => event.preventDefault();
 
-    const listeners: [string, EventListener][] = [
-      ["pointerdown", onPointer("down") as EventListener],
-      ["pointerup", onPointer("up") as EventListener],
-      ["pointermove", onPointer("move") as EventListener],
-      ["wheel", onWheel as EventListener],
-      ["keydown", onKey("down") as EventListener],
-      ["keyup", onKey("up") as EventListener],
-      ["contextmenu", onContextMenu]
-    ];
-    listeners.forEach(([type, fn]) => canvas.addEventListener(type, fn, { passive: false }));
+    const listening = new AbortController();
+    const options = { passive: false, signal: listening.signal };
+    canvas.addEventListener("pointerdown", onPointer("down"), options);
+    canvas.addEventListener("pointerup", onPointer("up"), options);
+    canvas.addEventListener("pointermove", onPointer("move"), options);
+    canvas.addEventListener("wheel", onWheel, options);
+    canvas.addEventListener("keydown", onKey("down"), options);
+    canvas.addEventListener("keyup", onKey("up"), options);
+    canvas.addEventListener("contextmenu", (event) => event.preventDefault(), options);
 
-    navigateRef.current = (action) => {
-      session?.navigate(action);
-      canvas.focus();
-    };
-    closeRef.current = () => session?.close();
     disposeRef.current = () => {
-      listeners.forEach(([type, fn]) => canvas.removeEventListener(type, fn));
-      input.stop();
-      renderer.stop();
-      session?.close();
+      listening.abort();
+      session.close();
     };
   }, []);
 
@@ -224,8 +214,11 @@ export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) =
     canvasRef,
     status,
     pageUrl,
-    navigate: (action: TWebAppNavigation) => navigateRef.current?.(action),
-    disconnect: () => closeRef.current?.(),
+    navigate: (action: TWebAppNavigation) => {
+      sessionRef.current?.navigate(action);
+      canvasRef.current?.focus();
+    },
+    disconnect: () => sessionRef.current?.close(),
     reconnect: () => {
       connect().catch(handleConnectError);
     }

@@ -155,10 +155,7 @@ const LaunchTab = ({
           {effectiveMethod === "browser" && (
             <div>
               <p className="mb-2.5 text-sm text-foreground">Launch browser client</p>
-              {browserDisabled && (
-                <p className="mb-2.5 text-xs text-muted">{webAccessUnavailableReason}</p>
-              )}
-              {hostMissing || browserDisabled ? (
+              {hostMissing ? (
                 <Button variant="pam" className="w-full" isDisabled>
                   <Rocket className="size-4" />
                   Connect in Browser

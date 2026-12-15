@@ -53,12 +53,9 @@ const setup = () => {
 };
 
 describe("attachWebAppSession", () => {
-  test("reads binary messages as array buffers", () => {
-    expect(setup().socket.binaryType).toBe("arraybuffer");
-  });
-
   test("reports the page size on ready, then each frame", () => {
     const { socket, onReady, onFrame } = setup();
+    expect(socket.binaryType).toBe("arraybuffer");
     socket.receive(control({ type: "ready", width: 1280, height: 800 }));
     socket.receive(frame(1));
     expect(onReady).toHaveBeenCalledWith({ width: 1280, height: 800 });
@@ -143,5 +140,12 @@ describe("attachWebAppSession", () => {
     expect(socket.closed).toBe(true);
     expect(onEnd).toHaveBeenCalledTimes(1);
     expect(onEnd).toHaveBeenCalledWith({ kind: "ended", reason: "You disconnected" });
+  });
+
+  test("closes a socket that is still connecting when the user leaves", () => {
+    const { socket, session } = setup();
+    socket.readyState = 0;
+    session.close();
+    expect(socket.closed).toBe(true);
   });
 });

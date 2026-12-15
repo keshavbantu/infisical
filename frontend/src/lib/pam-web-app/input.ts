@@ -1,21 +1,21 @@
 import { encodeInput, type TWebAppInput, type TWebAppMouseButton } from "./protocol";
 
-export const MOUSE_MOVES_PER_SECOND = 20;
-const MOVE_INTERVAL_MS = 1000 / MOUSE_MOVES_PER_SECOND;
+// The gateway accepts at most 20 mouse moves a second.
+const MOVE_INTERVAL_MS = 1000 / 20;
 const LINE_HEIGHT_PX = 16;
 
 type TRect = { left: number; top: number; width: number; height: number };
 type TPageSize = { width: number; height: number };
 type TModifierFlags = { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
-export type TPointerInput = TModifierFlags & {
+type TPointerInput = TModifierFlags & {
   action: "down" | "up" | "move";
   clientX: number;
   clientY: number;
   button: number;
 };
 
-export type TWheelInput = {
+type TWheelInput = {
   clientX: number;
   clientY: number;
   deltaX: number;
@@ -23,7 +23,7 @@ export type TWheelInput = {
   deltaMode: number;
 };
 
-export type TKeyInput = TModifierFlags & {
+type TKeyInput = TModifierFlags & {
   action: "down" | "up";
   key: string;
   code: string;
@@ -32,7 +32,7 @@ export type TKeyInput = TModifierFlags & {
 
 const BUTTONS: Record<number, TWebAppMouseButton> = { 0: "left", 1: "middle", 2: "right" };
 
-export const modifiersOf = ({ altKey, ctrlKey, metaKey, shiftKey }: TModifierFlags) =>
+const modifiersOf = ({ altKey, ctrlKey, metaKey, shiftKey }: TModifierFlags) =>
   (altKey ? 1 : 0) + (ctrlKey ? 2 : 0) + (metaKey ? 4 : 0) + (shiftKey ? 8 : 0);
 
 const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max);
@@ -67,16 +67,13 @@ export const createInputController = ({
   getRect: () => TRect;
 }) => {
   let page: TPageSize | null = null;
-  let stopped = false;
   const held = new Set<TWebAppMouseButton>();
   let lastMoveAt = Number.NEGATIVE_INFINITY;
   let pendingMove: TWebAppInput | null = null;
   let moveTimer: ReturnType<typeof setTimeout> | null = null;
 
   const emit = (message: TWebAppInput) => {
-    if (stopped || !page) return;
-    const bytes = encodeInput(message);
-    if (bytes) send(bytes);
+    if (page) send(encodeInput(message));
   };
 
   const cancelPendingMove = () => {
@@ -95,7 +92,7 @@ export const createInputController = ({
   };
 
   const pointer = (input: TPointerInput) => {
-    if (stopped || !page) return;
+    if (!page) return;
     const button = BUTTONS[input.button] ?? "left";
     const point = toPagePoint(input.clientX, input.clientY, getRect(), page);
     const message: TWebAppInput = {
@@ -128,7 +125,7 @@ export const createInputController = ({
   };
 
   const wheel = (input: TWheelInput) => {
-    if (stopped || !page) return;
+    if (!page) return;
     const point = toPagePoint(input.clientX, input.clientY, getRect(), page);
     if (!point.inside) return;
     emit({
@@ -159,7 +156,7 @@ export const createInputController = ({
     wheel,
     key,
     stop: () => {
-      stopped = true;
+      page = null;
       cancelPendingMove();
     }
   };

@@ -8,23 +8,15 @@ import { Spinner } from "@infisical/cipher/ui/spinner";
 
 import type { TWebAppRecording } from "@app/hooks/api/pam/session-playback/web-app-recording";
 import { createLatestFrameRenderer, decodeJpeg } from "@app/lib/pam-web-app/frame-renderer";
-import {
-  chunksCovering,
-  PREFETCH_AHEAD_MS,
-  resolveFrame,
-  type TChunkTimeline
-} from "@app/lib/pam-web-app/recording-window";
-import { CLICK_VISIBLE_MS, clicksAt } from "@app/lib/pam-web-app/replay-timeline";
+import { chunksToLoad, resolveFrame, visibleClicks } from "@app/lib/pam-web-app/recording-window";
+import { base64ToBytes, drawClicks, drawFrame } from "@app/lib/pam-web-app/replay-canvas";
+import type { TReplayTimeline } from "@app/lib/pam-web-app/replay-timeline";
 
 import { useV4Adapter } from "../../data/adapters";
 
 import styles from "./web-app-replay.module.css";
 
 const DEFAULT_PAGE = { width: 1280, height: 800 };
-const CLICK_RADIUS = 14;
-const CLICK_RGB = "250 204 21";
-
-const base64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 type TFailedChunk = { index: number; message: string };
 
@@ -43,23 +35,14 @@ const WebAppViewport = memo(
     const clickRef = useRef<HTMLCanvasElement>(null);
     const rendererRef = useRef<ReturnType<typeof createLatestFrameRenderer> | null>(null);
     const shownRef = useRef("");
-    const wantedRef = useRef<{ key: string; store: unknown }>({ key: "", store: null });
     const [buffering, setBuffering] = useState(false);
 
     useEffect(() => {
       const renderer = createLatestFrameRenderer({
         decode: decodeJpeg,
         draw: (image) => {
-          const canvas = frameRef.current;
-          const overlay = clickRef.current;
-          if (!canvas || !overlay) return;
-          if (canvas.width !== image.width || canvas.height !== image.height) {
-            canvas.width = image.width;
-            canvas.height = image.height;
-            overlay.width = image.width;
-            overlay.height = image.height;
-          }
-          canvas.getContext("2d")?.drawImage(image, 0, 0);
+          if (frameRef.current && clickRef.current)
+            drawFrame(frameRef.current, clickRef.current, image);
         }
       });
       rendererRef.current = renderer;
@@ -74,18 +57,7 @@ const WebAppViewport = memo(
       if (!store) return;
       const get = (index: number) => store.get(index);
       const resolved = resolveFrame(chunks, time, get);
-      const neededIndex = resolved.kind === "need" ? resolved.chunkIndex : null;
-      const wanted = [
-        ...chunks.filter((c) => c.chunkIndex === neededIndex),
-        ...chunksCovering(chunks, time, time + PREFETCH_AHEAD_MS).filter(
-          (c) => c.chunkIndex !== neededIndex
-        )
-      ];
-      const key = wanted.map((c) => c.chunkIndex).join(",");
-      if (key !== wantedRef.current.key || store !== wantedRef.current.store) {
-        wantedRef.current = { key, store };
-        store.want(wanted);
-      }
+      store.want(chunksToLoad(chunks, time, resolved));
 
       if (resolved.kind === "need") {
         const message = store.error(resolved.chunkIndex);
@@ -99,21 +71,7 @@ const WebAppViewport = memo(
         }
       }
 
-      const overlay = clickRef.current;
-      const context = overlay?.getContext("2d");
-      if (!overlay || !context) return;
-      context.clearRect(0, 0, overlay.width, overlay.height);
-      chunksCovering(chunks, time - CLICK_VISIBLE_MS, time)
-        .flatMap((c) => clicksAt(get(c.chunkIndex)?.clicks ?? [], time))
-        .forEach((click) => {
-          context.beginPath();
-          context.arc(click.x, click.y, CLICK_RADIUS, 0, Math.PI * 2);
-          context.fillStyle = `rgb(${CLICK_RGB} / ${0.45 * click.opacity})`;
-          context.strokeStyle = `rgb(${CLICK_RGB} / ${click.opacity})`;
-          context.lineWidth = 2;
-          context.fill();
-          context.stroke();
-        });
+      if (clickRef.current) drawClicks(clickRef.current, visibleClicks(chunks, time, get));
     }, [store, chunks, version, time, onFailed]);
 
     return (
@@ -148,7 +106,7 @@ type TListedEvent = SessionReplayEvent & { id: string };
 
 export const mergeReplayEvents = (
   previous: Map<string, TListedEvent>,
-  timelines: TChunkTimeline[]
+  timelines: TReplayTimeline[]
 ) => {
   const next = new Map(previous);
   timelines.forEach((timeline) => {

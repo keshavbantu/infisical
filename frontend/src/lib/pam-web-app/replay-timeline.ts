@@ -1,5 +1,3 @@
-import type { TWebAppRecordingEvent } from "./recording";
-
 export const CLICK_VISIBLE_MS = 800;
 
 type TFrame = { elapsedMs: number; payload: string };
@@ -9,31 +7,38 @@ export type TReplayTimeline = {
   frames: TFrame[];
   clicks: TClick[];
   navigations: { elapsedMs: number; url: string }[];
-  durationMs: number;
 };
 
-export const buildReplayTimeline = (events: TWebAppRecordingEvent[]): TReplayTimeline => {
+const decodeEntry = (entry: unknown): Record<string, unknown> | null => {
+  const wrapper = entry as { channelType?: unknown; data?: unknown } | null;
+  if (wrapper?.channelType !== "web" || typeof wrapper.data !== "string") return null;
+  try {
+    return JSON.parse(atob(wrapper.data));
+  } catch {
+    return null;
+  }
+};
+
+// Keeps only what the replay shows: pictures, mouse presses and page changes.
+export const buildReplayTimeline = (entries: unknown[]): TReplayTimeline => {
   const frames: TFrame[] = [];
   const clicks: TClick[] = [];
   const navigations: TReplayTimeline["navigations"] = [];
-  let durationMs = 0;
 
-  events.forEach((event) => {
-    durationMs = Math.max(durationMs, event.elapsedMs);
-    if (event.type === "frame") frames.push({ elapsedMs: event.elapsedMs, payload: event.payload });
-    else if (event.type === "mouse" && event.action === "down") {
-      clicks.push({ elapsedMs: event.elapsedMs, x: event.x, y: event.y });
-    } else if (event.type === "navigation")
-      navigations.push({ elapsedMs: event.elapsedMs, url: event.url });
+  entries.forEach((entry) => {
+    const event = decodeEntry(entry);
+    if (!event) return;
+    const elapsedMs = Number(event.elapsedNs) / 1e6;
+    if (event.type === "frame") {
+      frames.push({ elapsedMs, payload: String(event.payload) });
+    } else if (event.type === "mouse" && event.action === "down") {
+      clicks.push({ elapsedMs, x: Number(event.x), y: Number(event.y) });
+    } else if (event.type === "navigation") {
+      navigations.push({ elapsedMs, url: String(event.url) });
+    }
   });
 
-  const byTime = (a: { elapsedMs: number }, b: { elapsedMs: number }) => a.elapsedMs - b.elapsedMs;
-  return {
-    frames: frames.sort(byTime),
-    clicks: clicks.sort(byTime),
-    navigations: navigations.sort(byTime),
-    durationMs
-  };
+  return { frames, clicks, navigations };
 };
 
 export const frameIndexAt = (frames: TFrame[], ms: number): number => {

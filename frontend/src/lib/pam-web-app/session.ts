@@ -47,7 +47,7 @@ export const attachWebAppSession = (
     if (finished) return;
     finished = true;
     handlers.onEnd(end);
-    if (socket.readyState === OPEN) socket.close();
+    socket.close();
   };
 
   socket.addEventListener("message", (rawEvent: Event) => {
@@ -98,8 +98,7 @@ export const attachWebAppSession = (
   return {
     send,
     navigate: (action: TWebAppNavigation) => {
-      const bytes = encodeInput({ type: "navigate", action });
-      if (ready && bytes) send(bytes);
+      if (ready) send(encodeInput({ type: "navigate", action }));
     },
     close: () => finish({ kind: "ended", reason: "You disconnected" })
   };

@@ -11,20 +11,11 @@ import {
 } from "@app/components/v3";
 import { useWebAppRecording } from "@app/hooks/api/pam/session-playback";
 import { createLatestFrameRenderer, decodeJpeg } from "@app/lib/pam-web-app/frame-renderer";
-import {
-  chunksCovering,
-  PREFETCH_AHEAD_MS,
-  resolveFrame,
-  TChunkTimeline
-} from "@app/lib/pam-web-app/recording-window";
-import {
-  CLICK_VISIBLE_MS,
-  clicksAt,
-  createReplayClock
-} from "@app/lib/pam-web-app/replay-timeline";
+import { chunksToLoad, resolveFrame, visibleClicks } from "@app/lib/pam-web-app/recording-window";
+import { base64ToBytes, drawClicks, drawFrame } from "@app/lib/pam-web-app/replay-canvas";
+import { createReplayClock, type TReplayTimeline } from "@app/lib/pam-web-app/replay-timeline";
 
 const SPEEDS = ["0.5", "1", "2", "4"];
-const CLICK_RADIUS = 14;
 
 const formatMs = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -36,9 +27,7 @@ const formatMs = (ms: number) => {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-const base64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-
-type TNavigation = TChunkTimeline["navigations"][number];
+type TNavigation = TReplayTimeline["navigations"][number];
 
 type Props = {
   sessionId: string;
@@ -89,21 +78,16 @@ export const WebAppReplayView = ({ sessionId, isActive }: Props) => {
         const canvas = frameCanvasRef.current;
         const overlay = clickCanvasRef.current;
         if (!canvas || !overlay) return;
-        if (canvas.width !== image.width || canvas.height !== image.height) {
-          canvas.width = image.width;
-          canvas.height = image.height;
-          overlay.width = image.width;
-          overlay.height = image.height;
-          setPageSize({ width: image.width, height: image.height });
-        }
-        canvas.getContext("2d")?.drawImage(image, 0, 0);
+        drawFrame(canvas, overlay, image);
+        // Read now: the picture is closed, and its size gone, before React runs the updater.
+        const { width, height } = image;
+        setPageSize((previous) =>
+          previous.width === width && previous.height === height ? previous : { width, height }
+        );
       }
     });
 
     let shownKey = "";
-    let wantedKey = "";
-    let wantedFrom: typeof store = null;
-    let hadClicks = false;
     let wasPlaying = false;
     let raf = 0;
 
@@ -118,23 +102,14 @@ export const WebAppReplayView = ({ sessionId, isActive }: Props) => {
       if (currentStore) {
         const get = (index: number) => currentStore.get(index);
         const resolved = resolveFrame(currentChunks, ms, get);
-        const ahead = chunksCovering(currentChunks, ms, ms + PREFETCH_AHEAD_MS);
-        const neededIndex = resolved.kind === "need" ? resolved.chunkIndex : null;
-        const needed = currentChunks.filter((c) => c.chunkIndex === neededIndex);
-        const wanted = [...needed, ...ahead.filter((c) => c.chunkIndex !== neededIndex)];
-        const key = wanted.map((c) => c.chunkIndex).join(",");
-        if (key !== wantedKey || currentStore !== wantedFrom) {
-          wantedKey = key;
-          wantedFrom = currentStore;
-          currentStore.want(wanted);
-        }
+        currentStore.want(chunksToLoad(currentChunks, ms, resolved));
 
         if (resolved.kind === "need") {
           const message = currentStore.error(resolved.chunkIndex);
           if (message) {
             clock.pause();
             resumeAfterBufferRef.current = false;
-            setFailedChunk({ index: resolved.chunkIndex, message });
+            setFailedChunk((failed) => failed ?? { index: resolved.chunkIndex, message });
           } else if (clock.isPlaying()) {
             clock.pause();
             resumeAfterBufferRef.current = true;
@@ -152,23 +127,8 @@ export const WebAppReplayView = ({ sessionId, isActive }: Props) => {
           }
         }
 
-        const overlay = clickCanvasRef.current;
-        const ctx = overlay?.getContext("2d");
-        const visible = chunksCovering(currentChunks, ms - CLICK_VISIBLE_MS, ms).flatMap((c) =>
-          clicksAt(get(c.chunkIndex)?.clicks ?? [], ms)
-        );
-        if (overlay && ctx && (visible.length > 0 || hadClicks)) {
-          ctx.clearRect(0, 0, overlay.width, overlay.height);
-          visible.forEach((click) => {
-            ctx.beginPath();
-            ctx.arc(click.x, click.y, CLICK_RADIUS, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(250, 204, 21, ${0.45 * click.opacity})`;
-            ctx.strokeStyle = `rgba(250, 204, 21, ${click.opacity})`;
-            ctx.lineWidth = 2;
-            ctx.fill();
-            ctx.stroke();
-          });
-          hadClicks = visible.length > 0;
+        if (clickCanvasRef.current) {
+          drawClicks(clickCanvasRef.current, visibleClicks(currentChunks, ms, get));
         }
       }
 
@@ -222,11 +182,6 @@ export const WebAppReplayView = ({ sessionId, isActive }: Props) => {
     setIsPlaying(clock.isPlaying());
   };
 
-  const onSeek = (ms: number) => {
-    setFailedChunk(null);
-    clock.seek(ms);
-  };
-
   return (
     <div className="flex flex-col gap-3">
       {missingChunks.length > 0 && (
@@ -277,7 +232,7 @@ export const WebAppReplayView = ({ sessionId, isActive }: Props) => {
           defaultValue={0}
           aria-label="Seek"
           className="flex-1 accent-foreground"
-          onChange={(e) => onSeek(Number(e.target.value))}
+          onChange={(e) => clock.seek(Number(e.target.value))}
         />
         <span ref={timeRef} className="font-mono text-xs text-muted tabular-nums">
           {formatMs(0)} / {formatMs(durationMs)}
@@ -308,7 +263,7 @@ export const WebAppReplayView = ({ sessionId, isActive }: Props) => {
             <button
               key={`${nav.elapsedMs}-${nav.url}`}
               type="button"
-              onClick={() => onSeek(nav.elapsedMs)}
+              onClick={() => clock.seek(nav.elapsedMs)}
               className="flex cursor-pointer items-center gap-3 rounded px-2 py-1 text-left text-xs hover:bg-foreground/5"
             >
               <span className="font-mono text-muted tabular-nums">{formatMs(nav.elapsedMs)}</span>

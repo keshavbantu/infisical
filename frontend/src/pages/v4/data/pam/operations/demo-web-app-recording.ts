@@ -4,9 +4,9 @@ import type { TWebAppRecording } from "@app/hooks/api/pam/session-playback";
 import {
   createChunkStore,
   MAX_LOADED_BYTES,
-  type TChunkMeta,
-  type TChunkTimeline
+  type TChunkMeta
 } from "@app/lib/pam-web-app/recording-window";
+import type { TReplayTimeline } from "@app/lib/pam-web-app/replay-timeline";
 
 import { DEMO_WEB_APP_URL, renderDemoWebAppJpeg, rowCenter } from "../web-access/demo-web-app";
 
@@ -32,7 +32,7 @@ const toBase64 = (bytes: Uint8Array) => {
 
 const rowAtTime = (ms: number) => Math.floor(ms / 6_000) % ROW_COUNT;
 
-const loadDemoChunk = async (meta: TChunkMeta): Promise<TChunkTimeline> => {
+const loadDemoChunk = async (meta: TChunkMeta): Promise<TReplayTimeline> => {
   await new Promise((resolve) => {
     window.setTimeout(resolve, LOAD_DELAY_MS);
   });
@@ -48,7 +48,7 @@ const loadDemoChunk = async (meta: TChunkMeta): Promise<TChunkTimeline> => {
   const clicks = times
     .filter((ms) => ms > 0 && rowAtTime(ms - FRAME_EVERY_MS) !== rowAtTime(ms))
     .map((ms) => ({ elapsedMs: ms - 100, ...rowCenter(rowAtTime(ms)) }));
-  const navigations: TChunkTimeline["navigations"] = [];
+  const navigations: TReplayTimeline["navigations"] = [];
   if (meta.chunkIndex === 0)
     navigations.push({ elapsedMs: meta.startElapsedMs, url: DEMO_WEB_APP_URL });
   if (meta.chunkIndex === 2) {

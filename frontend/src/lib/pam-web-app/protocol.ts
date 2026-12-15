@@ -6,7 +6,6 @@ export enum WebAppMessageType {
 
 const HEADER_BYTES = 5;
 const LENGTH_BYTES = 4;
-export const MAX_INPUT_BODY_BYTES = 4096;
 // A 1280x800 JPEG is well under 1 MB; anything near this is a broken stream, not a picture.
 const MAX_MESSAGE_BYTES = 16 * 1024 * 1024;
 
@@ -41,13 +40,6 @@ export type TWebAppServerMessage =
   | { kind: "page"; url: string }
   | { kind: "ended"; reason: string };
 
-export class WebAppProtocolError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "WebAppProtocolError";
-  }
-}
-
 const isPositiveInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 0;
 
@@ -56,7 +48,7 @@ const parseControl = (body: Uint8Array): TWebAppServerMessage => {
   try {
     value = JSON.parse(new TextDecoder().decode(body));
   } catch {
-    throw new WebAppProtocolError("The gateway sent a control message that isn't JSON");
+    throw new Error("The gateway sent a control message that isn't JSON");
   }
   const message = value as Record<string, unknown> | null;
   if (message && !Array.isArray(message) && typeof message === "object") {
@@ -74,82 +66,46 @@ const parseControl = (body: Uint8Array): TWebAppServerMessage => {
       return { kind: "ended", reason: message.reason };
     }
   }
-  throw new WebAppProtocolError("The gateway sent a control message this page doesn't understand");
+  throw new Error("The gateway sent a control message this page doesn't understand");
 };
 
 export const createStreamDecoder = () => {
-  const chunks: Uint8Array[] = [];
-  let buffered = 0;
-
-  const copy = (count: number, consume: boolean): Uint8Array => {
-    const first = chunks[0];
-    if (consume && first.length === count) {
-      chunks.shift();
-      buffered -= count;
-      return first;
-    }
-    const out = new Uint8Array(count);
-    let filled = 0;
-    let index = 0;
-    while (filled < count) {
-      const chunk = chunks[index];
-      const used = Math.min(chunk.length, count - filled);
-      out.set(chunk.subarray(0, used), filled);
-      filled += used;
-      if (consume && used === chunk.length) {
-        chunks.shift();
-      } else if (consume) {
-        chunks[index] = chunk.subarray(used);
-      } else {
-        index += 1;
-      }
-    }
-    if (consume) buffered -= count;
-    return out;
-  };
-
-  const peek = (count: number): Uint8Array =>
-    chunks[0].length >= count ? chunks[0].subarray(0, count) : copy(count, false);
+  let pending = new Uint8Array(0);
 
   const push = (chunk: Uint8Array): TWebAppServerMessage[] => {
-    if (chunk.length > 0) {
-      chunks.push(chunk);
-      buffered += chunk.length;
-    }
+    const bytes = new Uint8Array(pending.length + chunk.length);
+    bytes.set(pending);
+    bytes.set(chunk, pending.length);
+    const view = new DataView(bytes.buffer);
+
     const messages: TWebAppServerMessage[] = [];
-    for (;;) {
-      if (buffered < LENGTH_BYTES) return messages;
-      const prefix = peek(LENGTH_BYTES);
-      const length = new DataView(prefix.buffer, prefix.byteOffset, LENGTH_BYTES).getUint32(0);
+    let offset = 0;
+    while (bytes.length - offset >= HEADER_BYTES) {
+      const length = view.getUint32(offset);
       if (length < 1 || length > MAX_MESSAGE_BYTES) {
-        throw new WebAppProtocolError(
-          `The gateway sent a message with an invalid length (${length} bytes)`
-        );
+        throw new Error(`The gateway sent a message with an invalid length (${length} bytes)`);
       }
-      if (buffered < HEADER_BYTES) return messages;
-      const type = peek(HEADER_BYTES)[LENGTH_BYTES];
+      const type = bytes[offset + LENGTH_BYTES];
       if (type !== WebAppMessageType.Frame && type !== WebAppMessageType.Control) {
-        throw new WebAppProtocolError(
-          `The gateway sent an unknown message type (0x${type.toString(16)})`
-        );
+        throw new Error(`The gateway sent an unknown message type (0x${type.toString(16)})`);
       }
-      if (buffered < LENGTH_BYTES + length) return messages;
-      const body = copy(LENGTH_BYTES + length, true).subarray(HEADER_BYTES);
-      if (type === WebAppMessageType.Frame) {
-        if (body.length === 0) throw new WebAppProtocolError("The gateway sent an empty frame");
-        messages.push({ kind: "frame", jpeg: body });
-      } else {
-        messages.push(parseControl(body));
-      }
+      const end = offset + LENGTH_BYTES + length;
+      if (bytes.length < end) break;
+      const body = bytes.subarray(offset + HEADER_BYTES, end);
+      messages.push(
+        type === WebAppMessageType.Frame ? { kind: "frame", jpeg: body } : parseControl(body)
+      );
+      offset = end;
     }
+    pending = bytes.slice(offset);
+    return messages;
   };
 
   return { push };
 };
 
-export const encodeInput = (message: TWebAppInput): Uint8Array<ArrayBuffer> | null => {
+export const encodeInput = (message: TWebAppInput): Uint8Array<ArrayBuffer> => {
   const body = new TextEncoder().encode(JSON.stringify(message));
-  if (body.length > MAX_INPUT_BODY_BYTES) return null;
   const out = new Uint8Array(HEADER_BYTES + body.length);
   new DataView(out.buffer).setUint32(0, body.length + 1);
   out[LENGTH_BYTES] = WebAppMessageType.Input;
