@@ -796,8 +796,9 @@ export const pamWebAccessServiceFactory = ({
       const endAsTerminated = async () => {
         if (cleanedUp || endingAsTerminated) return;
         endingAsTerminated = true;
-        await cleanup();
+        // Cleanup tears down the relay, which closes the socket, so the reason has to be queued first.
         sendSessionEndAndClose(socket, SessionEndReason.Terminated);
+        await cleanup();
       };
 
       const endIfTerminated = async ({ fromPrimary = false }: { fromPrimary?: boolean } = {}) => {
