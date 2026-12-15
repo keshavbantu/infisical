@@ -12,7 +12,7 @@ import { Spinner } from "@infisical/cipher/ui/spinner";
 import { useParams, useSearch } from "@tanstack/react-router";
 
 import { PageTitle } from "@app/components/PageTitle";
-import { PamAccountType } from "@app/hooks/api/pam";
+import { PamAccountType, pamAccountTypeOpensFromCli } from "@app/hooks/api/pam";
 
 import { useV4Adapter } from "../../data/adapters";
 import { v4Path } from "../../links";
@@ -23,6 +23,7 @@ import { AwsConsoleAccess } from "./aws-console-access";
 import { DataExplorer } from "./data-explorer/data-explorer";
 import { RemoteDesktopLauncher } from "./remote-desktop-session";
 import { TerminalSession } from "./terminal-session";
+import { WebAppSession } from "./web-app-session";
 
 const route = v4Path("/organizations/$orgId/pam/accounts/$accountType/$accountId/access");
 
@@ -67,6 +68,9 @@ const AccountAccess = () => {
   );
   const hosts = accountHosts(account);
   const validHost = host && hosts.includes(host) ? host : undefined;
+  if (unavailable && !pamAccountTypeOpensFromCli(account.accountType)) {
+    return <EmptyState icon="globe" title="Can't open this account" description={unavailable} />;
+  }
   if (unavailable) {
     return (
       <Empty>
@@ -92,6 +96,8 @@ const AccountAccess = () => {
   return (
     <SessionAccessGate account={account}>
       {({ reason, mfaSessionId }) => {
+        if (account.accountType === PamAccountType.WebApp)
+          return <WebAppSession account={account} reason={reason} mfaSessionId={mfaSessionId} />;
         if (DATA_EXPLORER_TYPES.has(account.accountType))
           return <DataExplorer account={account} reason={reason} mfaSessionId={mfaSessionId} />;
         return REMOTE_DESKTOP_TYPES.has(account.accountType) ? (

@@ -12,6 +12,7 @@ import {
   runDemoQuery
 } from "./demo-data-explorer";
 import { paintDemoDesktop } from "./demo-desktop";
+import { openDemoWebApp } from "./demo-web-app";
 
 const SHELL_PROMPT = "\u001b[32mdeploy@bastion-ops\u001b[0m:\u001b[34m~\u001b[0m$ ";
 
@@ -217,6 +218,7 @@ const transport: TWebAccessTransport = {
   openTerminal: (input) =>
     input.accountType === PamAccountType.SSH ? openShell(input) : openQueryShell(input),
   openDataExplorer,
+  openWebApp: openDemoWebApp,
   connectRemoteDesktop: ({ container, signal }) =>
     new Promise((resolve, reject) => {
       const timer = later(() => {

@@ -1,4 +1,5 @@
 import type { PamAccountType, useAccessPamAccount } from "@app/hooks/api/pam";
+import type { TWebAppSessionSocket } from "@app/lib/pam-web-app/session";
 
 import type { MutationOf } from "../../access/contract";
 
@@ -35,6 +36,7 @@ export type TWebAccessTransport = {
     onMessage: (data: string) => void;
     onClose: () => void;
   }) => TWebAccessChannel;
+  openWebApp: (input: { accountId: string; ticket: string }) => TWebAppSessionSocket;
   connectRemoteDesktop: (input: {
     container: HTMLElement;
     accountId: string;

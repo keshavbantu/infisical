@@ -264,6 +264,12 @@ const templateSeeds: TemplateSeed[] = [
     recording: true
   },
   {
+    type: PamAccountType.WebApp,
+    name: "web-app",
+    accounts: 1,
+    gateway: true
+  },
+  {
     type: PamAccountType.WindowsAd,
     name: "corp-domain",
     description: "Domain administrators for corp.acme.internal",

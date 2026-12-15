@@ -118,6 +118,17 @@ const connectionFieldsFor = (type: PamAccountType): TPamFieldDescriptor[] => {
     ];
   if (type === PamAccountType.Snowflake)
     return [text("account", "Account identifier"), text("database", "Database")];
+  if (type === PamAccountType.WebApp)
+    return [
+      text("url", "URL"),
+      {
+        key: "allowedHosts",
+        label: "Allowed Hosts",
+        widget: PamFieldWidget.Textarea,
+        required: false,
+        secret: false
+      }
+    ];
   const fields = [
     text("host", "Host"),
     {
@@ -195,7 +206,8 @@ const WEB_ACCESS_TYPES = new Set<PamAccountType>([
   PamAccountType.SSH,
   PamAccountType.Windows,
   PamAccountType.WindowsAd,
-  PamAccountType.AwsIam
+  PamAccountType.AwsIam,
+  PamAccountType.WebApp
 ]);
 
 const accountTypes: TPamAccountTypeMetadata[] = (
@@ -214,7 +226,8 @@ const accountTypes: TPamAccountTypeMetadata[] = (
     [PamAccountType.Windows, "Windows", "Windows.png"],
     [PamAccountType.WindowsAd, "Windows AD", "ActiveDirectory.png"],
     [PamAccountType.AwsIam, "AWS IAM", "Amazon Web Services.png"],
-    [PamAccountType.AzureCli, "Azure CLI", "Microsoft Azure.png"]
+    [PamAccountType.AzureCli, "Azure CLI", "Microsoft Azure.png"],
+    [PamAccountType.WebApp, "Web App", "Web.png"]
   ] as const
 ).map(([type, name, icon]) => ({
   type,
@@ -396,6 +409,12 @@ const seeds: AccountSeed[] = [
     name: "payroll-oracle",
     folder: "finance-legacy",
     type: PamAccountType.OracleDB
+  },
+  {
+    name: "ops-dashboard",
+    folder: "linux-bastions",
+    type: PamAccountType.WebApp,
+    description: "Internal Grafana, opened in the browser"
   }
 ];
 
@@ -466,6 +485,10 @@ const detailsFor = (account: TPamAccountListItem): AccountDetails => {
   if (type === PamAccountType.ClickHouse) delete connection.port;
   if (type === PamAccountType.WindowsAd)
     connection.hosts = ["dc01.corp.acme.dev", "dc02.corp.acme.dev", "fs01.corp.acme.dev"];
+  if (type === PamAccountType.WebApp) {
+    connection.url = "https://grafana.internal.acme.dev";
+    connection.allowedHosts = ["sso.acme.dev:443"];
+  }
   const credentials: Record<string, unknown> = {};
   credentialFieldsFor(type).forEach((field) => {
     if (field.key === "username") credentials.username = `svc_${account.name.replace(/-/g, "_")}`;
