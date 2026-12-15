@@ -84,9 +84,23 @@ describe("resolveFrame", () => {
     expect(resolveFrame(many, many.length * 10, () => empty)).toEqual({ kind: "none" });
   });
 
-  test("shows nothing before the first frame of the recording", () => {
-    const loaded = new Map([[0, frames(500)]]);
-    expect(resolveFrame(CHUNKS, 100, (i) => loaded.get(i))).toEqual({ kind: "none" });
+  test("shows the first frame for a time just before it, as when an idle live session starts", () => {
+    const lateStart = [chunk(0, 150, 150)];
+    const loaded = new Map([[0, frames(150)]]);
+    expect(resolveFrame(lateStart, 0, (i) => loaded.get(i))).toEqual({
+      kind: "frame",
+      key: "0:0",
+      payload: "f150"
+    });
+  });
+
+  test("waits for the first chunk when a time before it isn't loaded yet", () => {
+    const lateStart = [chunk(0, 150, 150)];
+    expect(resolveFrame(lateStart, 0, () => undefined)).toEqual({ kind: "need", chunkIndex: 0 });
+  });
+
+  test("shows nothing for a recording with no frames yet", () => {
+    expect(resolveFrame(CHUNKS, 100, () => frames())).toEqual({ kind: "none" });
   });
 });
 

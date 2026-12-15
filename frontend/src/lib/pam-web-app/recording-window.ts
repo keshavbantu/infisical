@@ -53,6 +53,18 @@ export const resolveFrame = (
     }
     position -= 1;
   }
+  if (position >= 0) return { kind: "none" };
+
+  // A recording's first frame usually lands a few milliseconds after 0, so a time before it
+  // shows that frame rather than a blank player.
+  for (let i = 0; i < chunks.length && i < MAX_LOOKBACK_CHUNKS; i += 1) {
+    const { chunkIndex } = chunks[i];
+    const timeline = getTimeline(chunkIndex);
+    if (!timeline) return { kind: "need", chunkIndex };
+    if (timeline.frames.length > 0) {
+      return { kind: "frame", key: `${chunkIndex}:0`, payload: timeline.frames[0].payload };
+    }
+  }
   return { kind: "none" };
 };
 
