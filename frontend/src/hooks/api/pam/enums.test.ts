@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 
-import { hasPamFieldValue, isEnterprisePamAccountType, PamAccountType } from "./enums";
+import {
+  hasPamFieldValue,
+  isEnterprisePamAccountType,
+  PamAccountType,
+  pamAccountTypeOpensFromCli
+} from "./enums";
 
 describe("isEnterprisePamAccountType", () => {
   test("puts windows and web app accounts behind the enterprise plan", () => {
@@ -29,5 +34,16 @@ describe("hasPamFieldValue", () => {
     expect(hasPamFieldValue("https://app.example.com")).toBe(true);
     expect(hasPamFieldValue(false)).toBe(true);
     expect(hasPamFieldValue(0)).toBe(true);
+  });
+});
+
+describe("pamAccountTypeOpensFromCli", () => {
+  test("keeps web app accounts out of the CLI, which refuses them", () => {
+    expect(pamAccountTypeOpensFromCli(PamAccountType.WebApp)).toBe(false);
+  });
+
+  test("lets every other account type open from the CLI", () => {
+    expect(pamAccountTypeOpensFromCli(PamAccountType.Postgres)).toBe(true);
+    expect(pamAccountTypeOpensFromCli(PamAccountType.Windows)).toBe(true);
   });
 });

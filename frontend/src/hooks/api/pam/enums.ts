@@ -54,6 +54,10 @@ export const ENTERPRISE_PAM_ACCOUNT_TYPES = [
 export const isEnterprisePamAccountType = (type: PamAccountType | string | undefined) =>
   type !== undefined && (ENTERPRISE_PAM_ACCOUNT_TYPES as string[]).includes(type);
 
+// Mirrors assertAccountOpensFromCli in backend/src/ee/services/pam-session/pam-session-fns.ts.
+export const pamAccountTypeOpensFromCli = (type: PamAccountType | string) =>
+  type !== PamAccountType.WebApp;
+
 export const hasPamFieldValue = (value: unknown) =>
   value !== undefined &&
   value !== null &&

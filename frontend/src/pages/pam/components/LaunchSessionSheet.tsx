@@ -26,7 +26,7 @@ import {
   SelectValue
 } from "@app/components/v3/generic/Select";
 import { useOrganization } from "@app/context";
-import { TAccessiblePamAccount } from "@app/hooks/api/pam";
+import { pamAccountTypeOpensFromCli, TAccessiblePamAccount } from "@app/hooks/api/pam";
 import { PamSheetTab } from "@app/hooks/usePamSheetState";
 
 import { useAccountSheetDetails } from "./accountSheetDetails";
@@ -53,9 +53,11 @@ const LaunchTab = ({
 }) => {
   const { currentOrg } = useOrganization();
   const browserDisabled = Boolean(webAccessUnavailableReason);
+  const opensFromCli = pamAccountTypeOpensFromCli(account.accountType);
   const [method, setMethod] = useState<LaunchMethod>(supportsWebAccess ? "browser" : "cli");
   // The reason arrives with the account, after this state is seeded, so the render has to re-decide.
-  const effectiveMethod: LaunchMethod = browserDisabled ? "cli" : method;
+  let effectiveMethod: LaunchMethod = browserDisabled ? "cli" : method;
+  if (!opensFromCli) effectiveMethod = "browser";
 
   const needsHost = hosts.length > 1;
   const [selectedHost, setSelectedHost] = useState<string | undefined>(
@@ -98,7 +100,7 @@ const LaunchTab = ({
             </div>
           )}
 
-          {supportsWebAccess && (
+          {supportsWebAccess && opensFromCli && (
             <div>
               <p className="mb-3 text-sm font-medium text-foreground">Launch method</p>
               <RadioGroup
@@ -153,7 +155,10 @@ const LaunchTab = ({
           {effectiveMethod === "browser" && (
             <div>
               <p className="mb-2.5 text-sm text-foreground">Launch browser client</p>
-              {hostMissing ? (
+              {browserDisabled && (
+                <p className="mb-2.5 text-xs text-muted">{webAccessUnavailableReason}</p>
+              )}
+              {hostMissing || browserDisabled ? (
                 <Button variant="pam" className="w-full" isDisabled>
                   <Rocket className="size-4" />
                   Connect in Browser
