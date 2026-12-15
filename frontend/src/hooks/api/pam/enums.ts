@@ -54,6 +54,12 @@ export const ENTERPRISE_PAM_ACCOUNT_TYPES = [
 export const isEnterprisePamAccountType = (type: PamAccountType | string | undefined) =>
   type !== undefined && (ENTERPRISE_PAM_ACCOUNT_TYPES as string[]).includes(type);
 
+export const hasPamFieldValue = (value: unknown) =>
+  value !== undefined &&
+  value !== null &&
+  value !== "" &&
+  !(Array.isArray(value) && value.length === 0);
+
 // Informational conditions on an account. Unlike PamAccountAccessibilityIssue these gate nothing:
 // the account launches, records and rotates as normal. Mirrors PamAccountWarning in
 // backend/src/ee/services/pam/pam-enums.ts.
