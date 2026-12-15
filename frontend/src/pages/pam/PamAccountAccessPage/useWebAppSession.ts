@@ -37,7 +37,9 @@ const buildSocketUrl = (accountId: string, ticket: string) => {
 export const useWebAppSession = ({ accountId, reason, mfaSessionId }: Options) => {
   const { deviceVerificationId, requestDeviceCheck } = useContext(PamDeviceVerificationContext);
   const deviceVerificationIdRef = useRef(deviceVerificationId);
-  deviceVerificationIdRef.current = deviceVerificationId;
+  useEffect(() => {
+    deviceVerificationIdRef.current = deviceVerificationId;
+  }, [deviceVerificationId]);
   const mfaSessionIdRef = useRef(mfaSessionId);
   const runMfaChallenge = useMfaChallenge();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
