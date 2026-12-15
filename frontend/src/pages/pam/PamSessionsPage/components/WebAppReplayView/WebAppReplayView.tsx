@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue
 } from "@app/components/v3";
+import { useWebAppRecording } from "@app/hooks/api/pam/session-playback";
 import { createLatestFrameRenderer, decodeJpeg } from "@app/lib/pam-web-app/frame-renderer";
 import {
   chunksCovering,
@@ -21,8 +22,6 @@ import {
   clicksAt,
   createReplayClock
 } from "@app/lib/pam-web-app/replay-timeline";
-
-import { useWebAppRecording } from "./useWebAppRecording";
 
 const SPEEDS = ["0.5", "1", "2", "4"];
 const CLICK_RADIUS = 14;

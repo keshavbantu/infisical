@@ -25,6 +25,7 @@ import type {
   useUpdatePamDiscoverySource
 } from "@app/hooks/api/pam";
 import type { TBrokenChunkMarker } from "@app/hooks/api/pam/session-playback/types";
+import type { TWebAppRecording } from "@app/hooks/api/pam/session-playback/web-app-recording";
 
 import type { MutationOf, QueryOf } from "../../access/contract";
 import type { V4QueryResult } from "../../contract";
@@ -81,5 +82,6 @@ export type PamOperationsAdapter = {
     enabled: boolean,
     isActive: boolean
   ) => V4QueryResult<(TPamSessionLog | TBrokenChunkMarker)[]>;
+  useWebAppRecording: (sessionId: string, isActive: boolean) => TWebAppRecording;
   useTerminateSession: MutationOf<typeof useTerminatePamSession>;
 };

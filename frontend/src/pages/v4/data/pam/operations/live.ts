@@ -29,6 +29,7 @@ import {
 } from "@app/hooks/api/pam";
 import { PAM_RECORDING_CONNECTION_APPS } from "@app/hooks/api/pam/constants";
 import { useDecryptedSessionLogs } from "@app/hooks/api/pam/session-playback/queries";
+import { useWebAppRecording } from "@app/hooks/api/pam/session-playback/web-app-recording";
 
 import type { PamOperationsAdapter } from "./contract";
 
@@ -94,5 +95,6 @@ export const pamOperationsLive: PamOperationsAdapter = {
     const { events, loading, error } = useDecryptedSessionLogs(sessionId, enabled, isActive);
     return { data: events, isPending: loading, error: error ?? null };
   },
+  useWebAppRecording,
   useTerminateSession: useTerminatePamSession
 };

@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  decryptOneChunk,
-  detectChunkGaps,
-  importSessionKeyFromBase64,
-  TPamPlaybackChunk,
-  TPamSessionPlayback,
-  useGetPamSessionPlayback
-} from "@app/hooks/api/pam/session-playback";
 import { parseWebAppRecordingEvent, TWebAppRecordingEvent } from "@app/lib/pam-web-app/recording";
 import {
   createChunkStore,
@@ -16,6 +8,10 @@ import {
   TChunkTimeline
 } from "@app/lib/pam-web-app/recording-window";
 import { buildReplayTimeline } from "@app/lib/pam-web-app/replay-timeline";
+
+import { decryptOneChunk, detectChunkGaps, importSessionKeyFromBase64 } from "./decrypt";
+import { useGetPamSessionPlayback } from "./queries";
+import type { TPamPlaybackChunk, TPamSessionPlayback } from "./types";
 
 type TChunkStore = ReturnType<typeof createChunkStore>;
 
@@ -129,3 +125,5 @@ export const useWebAppRecording = (sessionId: string, isActive: boolean) => {
     error: keyError ?? (playbackQuery.error ? (playbackQuery.error as Error).message : null)
   };
 };
+
+export type TWebAppRecording = ReturnType<typeof useWebAppRecording>;
