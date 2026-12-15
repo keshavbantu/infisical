@@ -446,3 +446,16 @@ describe("checksNewDefaultSchemaWithStoredCredential", () => {
     );
   });
 });
+
+describe("buildGatewayConnectionTest: Web App", () => {
+  test("checks the url's host and port are reachable and sends no credential", async () => {
+    const result = await buildGatewayConnectionTest(
+      PamAccountType.WebApp,
+      { url: "https://app.corp.internal:8443/login", allowedHosts: [] },
+      { username: "admin", password: "hunter2" },
+      ORG_ID,
+      { allowNewerGatewayTests: true }
+    );
+    expect(result).toEqual({ host: "app.corp.internal", port: 8443, request: { mode: TestConnectionMode.Tcp } });
+  });
+});

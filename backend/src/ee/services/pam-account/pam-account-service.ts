@@ -745,6 +745,12 @@ export const pamAccountServiceFactory = (deps: TPamAccountServiceFactoryDep) => 
       });
     }
 
+    if (accountType === PamAccountType.WebApp && !plan.allows(PlanProduct.PamEnterpriseAccounts)) {
+      throw new BadRequestError({
+        message: "Web app PAM accounts are not available on your current plan. Please upgrade to continue."
+      });
+    }
+
     if (plan.isLimited(PlanLimit.PamAccounts)) {
       const currentPamAccountCount = await pamAccountDAL.countByOrgId(ctx.org.id);
       if (plan.exceeds(PlanLimit.PamAccounts, currentPamAccountCount)) {

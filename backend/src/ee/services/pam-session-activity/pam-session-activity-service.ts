@@ -25,8 +25,12 @@ const EXPORT_BACKOFF_MS = 10_000;
 // Keeps each insert transaction bounded.
 const OUTBOX_ROWS_PER_INSERT = 5_000;
 
-// Windows sessions record RDP frames, which hold no commands, and they are the largest chunks.
-const ACCOUNT_TYPES_WITHOUT_ACTIVITY = new Set<string>([PamAccountType.Windows, PamAccountType.WindowsAd]);
+// Windows and web app sessions record screen frames, which hold no commands, and they are the largest chunks.
+const ACCOUNT_TYPES_WITHOUT_ACTIVITY = new Set<string>([
+  PamAccountType.Windows,
+  PamAccountType.WindowsAd,
+  PamAccountType.WebApp
+]);
 
 type TPamSessionActivityServiceFactoryDep = {
   queueService: TQueueServiceFactory;

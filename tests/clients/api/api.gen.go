@@ -15250,6 +15250,7 @@ const (
 	ListPamAccountTemplatesParamsTypeRedis             ListPamAccountTemplatesParamsType = "redis"
 	ListPamAccountTemplatesParamsTypeSnowflake         ListPamAccountTemplatesParamsType = "snowflake"
 	ListPamAccountTemplatesParamsTypeSsh               ListPamAccountTemplatesParamsType = "ssh"
+	ListPamAccountTemplatesParamsTypeWebApp            ListPamAccountTemplatesParamsType = "web-app"
 	ListPamAccountTemplatesParamsTypeWindows           ListPamAccountTemplatesParamsType = "windows"
 	ListPamAccountTemplatesParamsTypeWindowsAd         ListPamAccountTemplatesParamsType = "windows-ad"
 )
@@ -15310,6 +15311,7 @@ const (
 	CreatePamAccountTemplateJSONBodyTypeRedis             CreatePamAccountTemplateJSONBodyType = "redis"
 	CreatePamAccountTemplateJSONBodyTypeSnowflake         CreatePamAccountTemplateJSONBodyType = "snowflake"
 	CreatePamAccountTemplateJSONBodyTypeSsh               CreatePamAccountTemplateJSONBodyType = "ssh"
+	CreatePamAccountTemplateJSONBodyTypeWebApp            CreatePamAccountTemplateJSONBodyType = "web-app"
 	CreatePamAccountTemplateJSONBodyTypeWindows           CreatePamAccountTemplateJSONBodyType = "windows"
 	CreatePamAccountTemplateJSONBodyTypeWindowsAd         CreatePamAccountTemplateJSONBodyType = "windows-ad"
 )
@@ -15370,6 +15372,7 @@ const (
 	ListPamAccountsParamsAccountTypeRedis             ListPamAccountsParamsAccountType = "redis"
 	ListPamAccountsParamsAccountTypeSnowflake         ListPamAccountsParamsAccountType = "snowflake"
 	ListPamAccountsParamsAccountTypeSsh               ListPamAccountsParamsAccountType = "ssh"
+	ListPamAccountsParamsAccountTypeWebApp            ListPamAccountsParamsAccountType = "web-app"
 	ListPamAccountsParamsAccountTypeWindows           ListPamAccountsParamsAccountType = "windows"
 	ListPamAccountsParamsAccountTypeWindowsAd         ListPamAccountsParamsAccountType = "windows-ad"
 )
@@ -15452,6 +15455,7 @@ const (
 	PamAccountAccess200JSONResponseBodyAccountTypeRedis             PamAccountAccess200JSONResponseBodyAccountType = "redis"
 	PamAccountAccess200JSONResponseBodyAccountTypeSnowflake         PamAccountAccess200JSONResponseBodyAccountType = "snowflake"
 	PamAccountAccess200JSONResponseBodyAccountTypeSsh               PamAccountAccess200JSONResponseBodyAccountType = "ssh"
+	PamAccountAccess200JSONResponseBodyAccountTypeWebApp            PamAccountAccess200JSONResponseBodyAccountType = "web-app"
 	PamAccountAccess200JSONResponseBodyAccountTypeWindows           PamAccountAccess200JSONResponseBodyAccountType = "windows"
 	PamAccountAccess200JSONResponseBodyAccountTypeWindowsAd         PamAccountAccess200JSONResponseBodyAccountType = "windows-ad"
 )
@@ -15472,6 +15476,7 @@ const (
 	ListAccessiblePamAccountsParamsAccountTypeRedis             ListAccessiblePamAccountsParamsAccountType = "redis"
 	ListAccessiblePamAccountsParamsAccountTypeSnowflake         ListAccessiblePamAccountsParamsAccountType = "snowflake"
 	ListAccessiblePamAccountsParamsAccountTypeSsh               ListAccessiblePamAccountsParamsAccountType = "ssh"
+	ListAccessiblePamAccountsParamsAccountTypeWebApp            ListAccessiblePamAccountsParamsAccountType = "web-app"
 	ListAccessiblePamAccountsParamsAccountTypeWindows           ListAccessiblePamAccountsParamsAccountType = "windows"
 	ListAccessiblePamAccountsParamsAccountTypeWindowsAd         ListAccessiblePamAccountsParamsAccountType = "windows-ad"
 )
@@ -16607,8 +16612,42 @@ const (
 	ListPamAccountTypes200JSONResponseBodyAccountTypesTypeRedis             ListPamAccountTypes200JSONResponseBodyAccountTypesType = "redis"
 	ListPamAccountTypes200JSONResponseBodyAccountTypesTypeSnowflake         ListPamAccountTypes200JSONResponseBodyAccountTypesType = "snowflake"
 	ListPamAccountTypes200JSONResponseBodyAccountTypesTypeSsh               ListPamAccountTypes200JSONResponseBodyAccountTypesType = "ssh"
+	ListPamAccountTypes200JSONResponseBodyAccountTypesTypeWebApp            ListPamAccountTypes200JSONResponseBodyAccountTypesType = "web-app"
 	ListPamAccountTypes200JSONResponseBodyAccountTypesTypeWindows           ListPamAccountTypes200JSONResponseBodyAccountTypesType = "windows"
 	ListPamAccountTypes200JSONResponseBodyAccountTypesTypeWindowsAd         ListPamAccountTypes200JSONResponseBodyAccountTypesType = "windows-ad"
+)
+
+// Defines values for CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion.
+const (
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionAfSouth1     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "af-south-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApEast1      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-east-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApNortheast1 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-northeast-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApNortheast2 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-northeast-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApNortheast3 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-northeast-3"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApSouth1     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-south-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApSouth2     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-south-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApSoutheast1 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-southeast-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApSoutheast2 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-southeast-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApSoutheast3 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-southeast-3"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionApSoutheast4 CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ap-southeast-4"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionCaCentral1   CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "ca-central-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuCentral1   CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-central-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuCentral2   CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-central-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuNorth1     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-north-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuSouth1     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-south-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuSouth2     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-south-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuWest1      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-west-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuWest2      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-west-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionEuWest3      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "eu-west-3"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionMeCentral1   CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "me-central-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionMeSouth1     CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "me-south-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionSaEast1      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "sa-east-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionUsEast1      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "us-east-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionUsEast2      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "us-east-2"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionUsGovEast1   CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "us-gov-east-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionUsGovWest1   CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "us-gov-west-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionUsWest1      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "us-west-1"
+	CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegionUsWest2      CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion = "us-west-2"
 )
 
 // Defines values for CreateWindowsPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion.
@@ -17591,6 +17630,59 @@ const (
 	GetPamAccount200JSONResponseBodyAccount15TemplateSettingsRecordingStorageBackendPostgres  GetPamAccount200JSONResponseBodyAccount15TemplateSettingsRecordingStorageBackend = "postgres"
 )
 
+// Defines values for GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues.
+const (
+	GetPamAccount200JSONResponseBodyAccount16AccessibilityIssuesNoApprovalConfig  GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues = "no-approval-config"
+	GetPamAccount200JSONResponseBodyAccount16AccessibilityIssuesNoCredential      GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues = "no-credential"
+	GetPamAccount200JSONResponseBodyAccount16AccessibilityIssuesNoGateway         GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues = "no-gateway"
+	GetPamAccount200JSONResponseBodyAccount16AccessibilityIssuesNoRecordingConfig GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues = "no-recording-config"
+)
+
+// Defines values for GetPamAccount200JSONResponseBodyAccount16AccountType.
+const (
+	GetPamAccount200JSONResponseBodyAccount16AccountTypeWebApp GetPamAccount200JSONResponseBodyAccount16AccountType = "web-app"
+)
+
+// Defines values for GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion.
+const (
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionAfSouth1     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "af-south-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApEast1      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-east-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApNortheast1 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-northeast-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApNortheast2 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-northeast-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApNortheast3 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-northeast-3"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApSouth1     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-south-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApSouth2     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-south-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApSoutheast1 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-southeast-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApSoutheast2 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-southeast-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApSoutheast3 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-southeast-3"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionApSoutheast4 GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ap-southeast-4"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionCaCentral1   GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "ca-central-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuCentral1   GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-central-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuCentral2   GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-central-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuNorth1     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-north-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuSouth1     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-south-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuSouth2     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-south-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuWest1      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-west-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuWest2      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-west-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionEuWest3      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "eu-west-3"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionMeCentral1   GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "me-central-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionMeSouth1     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "me-south-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionSaEast1      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "sa-east-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionUsEast1      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "us-east-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionUsEast2      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "us-east-2"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionUsGovEast1   GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "us-gov-east-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionUsGovWest1   GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "us-gov-west-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionUsWest1      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "us-west-1"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegionUsWest2      GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion = "us-west-2"
+)
+
+// Defines values for GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend.
+const (
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackendAwsS3     GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend = "aws-s3"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackendAzureBlob GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend = "azure-blob"
+	GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackendPostgres  GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend = "postgres"
+)
+
 // Defines values for GetPamAccountCredentials200JSONResponseBody0AccountType.
 const (
 	GetPamAccountCredentials200JSONResponseBody0AccountTypePostgres GetPamAccountCredentials200JSONResponseBody0AccountType = "postgres"
@@ -17669,6 +17761,11 @@ const (
 // Defines values for GetPamAccountCredentials200JSONResponseBody15AccountType.
 const (
 	GetPamAccountCredentials200JSONResponseBody15AccountTypeAzureCli GetPamAccountCredentials200JSONResponseBody15AccountType = "azure-cli"
+)
+
+// Defines values for GetPamAccountCredentials200JSONResponseBody16AccountType.
+const (
+	GetPamAccountCredentials200JSONResponseBody16AccountTypeWebApp GetPamAccountCredentials200JSONResponseBody16AccountType = "web-app"
 )
 
 // Defines values for UpdatePamAccountGroupMemberRoleJSONBodyRole.
@@ -17876,6 +17973,7 @@ const (
 	ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountTypeRedis             ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountType = "redis"
 	ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountTypeSnowflake         ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountType = "snowflake"
 	ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountTypeSsh               ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountType = "ssh"
+	ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountTypeWebApp            ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountType = "web-app"
 	ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountTypeWindows           ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountType = "windows"
 	ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountTypeWindowsAd         ListPamDiscoveryTypes200JSONResponseBodyDiscoveryTypesCredentialAccountType = "windows-ad"
 )
@@ -17946,6 +18044,7 @@ const (
 	ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountTypeRedis             ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountType = "redis"
 	ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountTypeSnowflake         ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountType = "snowflake"
 	ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountTypeSsh               ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountType = "ssh"
+	ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountTypeWebApp            ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountType = "web-app"
 	ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountTypeWindows           ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountType = "windows"
 	ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountTypeWindowsAd         ListPamDiscoveredAccounts200JSONResponseBodyDiscoveredAccountsAccountType = "windows-ad"
 )
@@ -17972,6 +18071,7 @@ const (
 	ListPamStaleAccounts200JSONResponseBodyAccountsAccountTypeRedis             ListPamStaleAccounts200JSONResponseBodyAccountsAccountType = "redis"
 	ListPamStaleAccounts200JSONResponseBodyAccountsAccountTypeSnowflake         ListPamStaleAccounts200JSONResponseBodyAccountsAccountType = "snowflake"
 	ListPamStaleAccounts200JSONResponseBodyAccountsAccountTypeSsh               ListPamStaleAccounts200JSONResponseBodyAccountsAccountType = "ssh"
+	ListPamStaleAccounts200JSONResponseBodyAccountsAccountTypeWebApp            ListPamStaleAccounts200JSONResponseBodyAccountsAccountType = "web-app"
 	ListPamStaleAccounts200JSONResponseBodyAccountsAccountTypeWindows           ListPamStaleAccounts200JSONResponseBodyAccountsAccountType = "windows"
 	ListPamStaleAccounts200JSONResponseBodyAccountsAccountTypeWindowsAd         ListPamStaleAccounts200JSONResponseBodyAccountsAccountType = "windows-ad"
 )
@@ -55151,6 +55251,55 @@ type ListPamAccountTypes200JSONResponseBodyAccountTypesCredentialFieldsWidget st
 // ListPamAccountTypes200JSONResponseBodyAccountTypesType defines parameters for ListPamAccountTypes.
 type ListPamAccountTypes200JSONResponseBodyAccountTypesType string
 
+// CreateWebAppPamAccountJSONBody defines parameters for CreateWebAppPamAccount.
+type CreateWebAppPamAccountJSONBody struct {
+	ConnectionDetails struct {
+		AllowedHosts *[]string `json:"allowedHosts,omitempty"`
+		Url          string    `json:"url"`
+	} `json:"connectionDetails"`
+	Credentials struct {
+		Password *string `json:"password,omitempty"`
+		Username string  `json:"username"`
+	} `json:"credentials"`
+
+	// Description Optional description of the account
+	Description *string `json:"description,omitempty"`
+
+	// FolderId The ID of the folder to place the account in
+	FolderId openapi_types.UUID `json:"folderId"`
+
+	// GatewayId The ID of the gateway to use
+	GatewayId *openapi_types.UUID `json:"gatewayId,omitempty"`
+
+	// GatewayPoolId The ID of the gateway pool to use
+	GatewayPoolId *openapi_types.UUID `json:"gatewayPoolId,omitempty"`
+
+	// Name Name for the account
+	Name string `json:"name"`
+
+	// RecordingConnectionId The ID of the recording connection to use
+	RecordingConnectionId *openapi_types.UUID `json:"recordingConnectionId,omitempty"`
+
+	// SettingsOverrides Account-level template settings overrides
+	SettingsOverrides *struct {
+		RecordingAzureBlobConfig *struct {
+			Container string  `json:"container"`
+			KeyPrefix *string `json:"keyPrefix,omitempty"`
+		} `json:"recordingAzureBlobConfig,omitempty"`
+		RecordingS3Config *struct {
+			Bucket    string                                                                  `json:"bucket"`
+			KeyPrefix *string                                                                 `json:"keyPrefix,omitempty"`
+			Region    *CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion `json:"region,omitempty"`
+		} `json:"recordingS3Config,omitempty"`
+	} `json:"settingsOverrides,omitempty"`
+
+	// TemplateId The ID of the account template to use
+	TemplateId openapi_types.UUID `json:"templateId"`
+}
+
+// CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion defines parameters for CreateWebAppPamAccount.
+type CreateWebAppPamAccountJSONBodySettingsOverridesRecordingS3ConfigRegion string
+
 // CreateWindowsPamAccountJSONBody defines parameters for CreateWindowsPamAccount.
 type CreateWindowsPamAccountJSONBody struct {
 	ConnectionDetails struct {
@@ -56941,6 +57090,100 @@ type GetPamAccount200JSONResponseBodyAccount15TemplateSettingsRecordingS3ConfigR
 // GetPamAccount200JSONResponseBodyAccount15TemplateSettingsRecordingStorageBackend defines parameters for GetPamAccount.
 type GetPamAccount200JSONResponseBodyAccount15TemplateSettingsRecordingStorageBackend string
 
+// GetPamAccount200JSONResponseBodyAccount16 defines parameters for GetPamAccount.
+type GetPamAccount200JSONResponseBodyAccount16 struct {
+	// AccessibilityIssues Reasons the account cannot launch a session, if any
+	AccessibilityIssues []GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues `json:"accessibilityIssues"`
+	AccountType         GetPamAccount200JSONResponseBodyAccount16AccountType           `json:"accountType"`
+	ConnectionDetails   struct {
+		AllowedHosts *[]string `json:"allowedHosts,omitempty"`
+		Url          string    `json:"url"`
+	} `json:"connectionDetails"`
+	CreatedAt   time.Time `json:"createdAt"`
+	Credentials struct {
+		Username string `json:"username"`
+	} `json:"credentials"`
+	Description   *string             `json:"description,omitempty"`
+	FolderId      *openapi_types.UUID `json:"folderId,omitempty"`
+	FolderName    *string             `json:"folderName,omitempty"`
+	GatewayId     *openapi_types.UUID `json:"gatewayId,omitempty"`
+	GatewayPoolId *openapi_types.UUID `json:"gatewayPoolId,omitempty"`
+	Id            openapi_types.UUID  `json:"id"`
+
+	// IsAccessible Whether the account is fully provisioned to launch a session
+	IsAccessible bool `json:"isAccessible"`
+
+	// IsStale Whether the discovery source's latest scan no longer found this account.
+	IsStale               bool                    `json:"isStale"`
+	Name                  string                  `json:"name"`
+	RecordingConnectionId *openapi_types.UUID     `json:"recordingConnectionId,omitempty"`
+	SettingsOverrides     interface{}             `json:"settingsOverrides,omitempty"`
+	TemplateId            openapi_types.UUID      `json:"templateId"`
+	TemplateName          string                  `json:"templateName"`
+	TemplatePolicies      *map[string]interface{} `json:"templatePolicies,omitempty"`
+	TemplateSettings      *struct {
+		Heartbeat *struct {
+			Enabled         bool `json:"enabled"`
+			IntervalSeconds *int `json:"intervalSeconds"`
+		} `json:"heartbeat,omitempty"`
+
+		// PasswordRequirements The password requirements to use when generating the new password.
+		PasswordRequirements *struct {
+			// AllowedSymbols The allowed symbols to use in the generated password (defaults to "-_.~!*").
+			AllowedSymbols *string `json:"allowedSymbols,omitempty"`
+
+			// Length The length of the password to generate.
+			Length   float32 `json:"length"`
+			Required struct {
+				// Digits The amount of digits to require in the generated password.
+				Digits float32 `json:"digits"`
+
+				// Lowercase The amount of lowercase characters to require in the generated password.
+				Lowercase float32 `json:"lowercase"`
+
+				// Symbols The amount of symbols to require in the generated password.
+				Symbols float32 `json:"symbols"`
+
+				// Uppercase The amount of uppercase characters to require in the generated password.
+				Uppercase float32 `json:"uppercase"`
+			} `json:"required"`
+		} `json:"passwordRequirements,omitempty"`
+		RecordingAzureBlobConfig *struct {
+			Container string  `json:"container"`
+			KeyPrefix *string `json:"keyPrefix,omitempty"`
+		} `json:"recordingAzureBlobConfig,omitempty"`
+		RecordingEnabled  *bool `json:"recordingEnabled,omitempty"`
+		RecordingS3Config *struct {
+			Bucket    string                                                                            `json:"bucket"`
+			KeyPrefix *string                                                                           `json:"keyPrefix,omitempty"`
+			Region    *GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion `json:"region,omitempty"`
+		} `json:"recordingS3Config,omitempty"`
+		RecordingStorageBackend *GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend `json:"recordingStorageBackend,omitempty"`
+		Rotation                *struct {
+			Enabled         bool `json:"enabled"`
+			IntervalSeconds *int `json:"intervalSeconds"`
+		} `json:"rotation,omitempty"`
+		SessionLogMaskingBuiltInDetection *bool   `json:"sessionLogMaskingBuiltInDetection,omitempty"`
+		SessionLogMaskingPatterns         *string `json:"sessionLogMaskingPatterns,omitempty"`
+	} `json:"templateSettings,omitempty"`
+	UpdatedAt time.Time `json:"updatedAt"`
+
+	// WebAccessUnavailableReason Why a browser session cannot open this account, or null when it can
+	WebAccessUnavailableReason *string `json:"webAccessUnavailableReason,omitempty"`
+}
+
+// GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues defines parameters for GetPamAccount.
+type GetPamAccount200JSONResponseBodyAccount16AccessibilityIssues string
+
+// GetPamAccount200JSONResponseBodyAccount16AccountType defines parameters for GetPamAccount.
+type GetPamAccount200JSONResponseBodyAccount16AccountType string
+
+// GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion defines parameters for GetPamAccount.
+type GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingS3ConfigRegion string
+
+// GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend defines parameters for GetPamAccount.
+type GetPamAccount200JSONResponseBodyAccount16TemplateSettingsRecordingStorageBackend string
+
 // GetPamAccount200JSONResponseBody_Account defines parameters for GetPamAccount.
 type GetPamAccount200JSONResponseBody_Account struct {
 	union json.RawMessage
@@ -57194,6 +57437,20 @@ type GetPamAccountCredentials200JSONResponseBody15 struct {
 
 // GetPamAccountCredentials200JSONResponseBody15AccountType defines parameters for GetPamAccountCredentials.
 type GetPamAccountCredentials200JSONResponseBody15AccountType string
+
+// GetPamAccountCredentials200JSONResponseBody16 defines parameters for GetPamAccountCredentials.
+type GetPamAccountCredentials200JSONResponseBody16 struct {
+	AccountType GetPamAccountCredentials200JSONResponseBody16AccountType `json:"accountType"`
+
+	// Credentials The account's stored credentials, secrets included
+	Credentials struct {
+		Password *string `json:"password,omitempty"`
+		Username string  `json:"username"`
+	} `json:"credentials"`
+}
+
+// GetPamAccountCredentials200JSONResponseBody16AccountType defines parameters for GetPamAccountCredentials.
+type GetPamAccountCredentials200JSONResponseBody16AccountType string
 
 // GetPamAccountCredentials200JSONResponseBody defines parameters for GetPamAccountCredentials.
 type GetPamAccountCredentials200JSONResponseBody struct {
@@ -66951,6 +67208,9 @@ type CreateSshPamAccountJSONRequestBody CreateSshPamAccountJSONBody
 
 // UpdateSshPamAccountJSONRequestBody defines body for UpdateSshPamAccount for application/json ContentType.
 type UpdateSshPamAccountJSONRequestBody UpdateSshPamAccountJSONBody
+
+// CreateWebAppPamAccountJSONRequestBody defines body for CreateWebAppPamAccount for application/json ContentType.
+type CreateWebAppPamAccountJSONRequestBody CreateWebAppPamAccountJSONBody
 
 // CreateWindowsPamAccountJSONRequestBody defines body for CreateWindowsPamAccount for application/json ContentType.
 type CreateWindowsPamAccountJSONRequestBody CreateWindowsPamAccountJSONBody
@@ -96747,6 +97007,32 @@ func (t *GetPamAccount200JSONResponseBody_Account) MergeGetPamAccount200JSONResp
 	return err
 }
 
+// AsGetPamAccount200JSONResponseBodyAccount16 returns the union data inside the GetPamAccount200JSONResponseBody_Account as a GetPamAccount200JSONResponseBodyAccount16
+func (t GetPamAccount200JSONResponseBody_Account) AsGetPamAccount200JSONResponseBodyAccount16() (GetPamAccount200JSONResponseBodyAccount16, error) {
+	var body GetPamAccount200JSONResponseBodyAccount16
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPamAccount200JSONResponseBodyAccount16 overwrites any union data inside the GetPamAccount200JSONResponseBody_Account as the provided GetPamAccount200JSONResponseBodyAccount16
+func (t *GetPamAccount200JSONResponseBody_Account) FromGetPamAccount200JSONResponseBodyAccount16(v GetPamAccount200JSONResponseBodyAccount16) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPamAccount200JSONResponseBodyAccount16 performs a merge with any union data inside the GetPamAccount200JSONResponseBody_Account, using the provided GetPamAccount200JSONResponseBodyAccount16
+func (t *GetPamAccount200JSONResponseBody_Account) MergeGetPamAccount200JSONResponseBodyAccount16(v GetPamAccount200JSONResponseBodyAccount16) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t GetPamAccount200JSONResponseBody_Account) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -97163,6 +97449,32 @@ func (t *GetPamAccountCredentials200JSONResponseBody) FromGetPamAccountCredentia
 
 // MergeGetPamAccountCredentials200JSONResponseBody15 performs a merge with any union data inside the GetPamAccountCredentials200JSONResponseBody, using the provided GetPamAccountCredentials200JSONResponseBody15
 func (t *GetPamAccountCredentials200JSONResponseBody) MergeGetPamAccountCredentials200JSONResponseBody15(v GetPamAccountCredentials200JSONResponseBody15) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetPamAccountCredentials200JSONResponseBody16 returns the union data inside the GetPamAccountCredentials200JSONResponseBody as a GetPamAccountCredentials200JSONResponseBody16
+func (t GetPamAccountCredentials200JSONResponseBody) AsGetPamAccountCredentials200JSONResponseBody16() (GetPamAccountCredentials200JSONResponseBody16, error) {
+	var body GetPamAccountCredentials200JSONResponseBody16
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPamAccountCredentials200JSONResponseBody16 overwrites any union data inside the GetPamAccountCredentials200JSONResponseBody as the provided GetPamAccountCredentials200JSONResponseBody16
+func (t *GetPamAccountCredentials200JSONResponseBody) FromGetPamAccountCredentials200JSONResponseBody16(v GetPamAccountCredentials200JSONResponseBody16) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPamAccountCredentials200JSONResponseBody16 performs a merge with any union data inside the GetPamAccountCredentials200JSONResponseBody, using the provided GetPamAccountCredentials200JSONResponseBody16
+func (t *GetPamAccountCredentials200JSONResponseBody) MergeGetPamAccountCredentials200JSONResponseBody16(v GetPamAccountCredentials200JSONResponseBody16) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -131654,6 +131966,44 @@ type ListPamAccountTypesResponse struct {
 func (c *ClientWithResponses) ListPamAccountTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListPamAccountTypesResponse, error) {
 	req := c.newRequest(http.MethodGet, "/api/v1/pam/accounts/types")
 	res := new(ListPamAccountTypesResponse)
+	return send(ctx, req, reqEditors, res, decodeJSON("200", &res.JSON200))
+}
+
+// CreateWebAppPamAccountResponse is the answer to CreateWebAppPamAccount.
+type CreateWebAppPamAccountResponse struct {
+	Response
+	JSON200 *struct {
+		Account struct {
+			AccountType           string                 `json:"accountType"`
+			ConnectionDetails     map[string]interface{} `json:"connectionDetails"`
+			CreatedAt             time.Time              `json:"createdAt"`
+			Description           *string                `json:"description,omitempty"`
+			FolderId              *openapi_types.UUID    `json:"folderId,omitempty"`
+			FolderName            string                 `json:"folderName"`
+			GatewayId             *openapi_types.UUID    `json:"gatewayId,omitempty"`
+			GatewayPoolId         *openapi_types.UUID    `json:"gatewayPoolId,omitempty"`
+			Id                    openapi_types.UUID     `json:"id"`
+			Name                  string                 `json:"name"`
+			RecordingConnectionId *openapi_types.UUID    `json:"recordingConnectionId,omitempty"`
+			SettingsOverrides     interface{}            `json:"settingsOverrides,omitempty"`
+			TemplateId            openapi_types.UUID     `json:"templateId"`
+			TemplateName          string                 `json:"templateName"`
+			UpdatedAt             time.Time              `json:"updatedAt"`
+		} `json:"account"`
+		CorsProbeUrl *string `json:"corsProbeUrl,omitempty"`
+	}
+}
+
+// CreateWebAppPamAccountWithResponse calls POST /api/v1/pam/accounts/web-app with a typed body.
+func (c *ClientWithResponses) CreateWebAppPamAccountWithResponse(ctx context.Context, body CreateWebAppPamAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateWebAppPamAccountResponse, error) {
+	return c.CreateWebAppPamAccountWithBodyWithResponse(ctx, "application/json", jsonBody(body), reqEditors...)
+}
+
+// CreateWebAppPamAccountWithBodyWithResponse calls POST /api/v1/pam/accounts/web-app.
+func (c *ClientWithResponses) CreateWebAppPamAccountWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateWebAppPamAccountResponse, error) {
+	req := c.newRequest(http.MethodPost, "/api/v1/pam/accounts/web-app")
+	req.setBody(contentType, body)
+	res := new(CreateWebAppPamAccountResponse)
 	return send(ctx, req, reqEditors, res, decodeJSON("200", &res.JSON200))
 }
 

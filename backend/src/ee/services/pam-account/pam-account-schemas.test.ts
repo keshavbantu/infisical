@@ -8,6 +8,7 @@ import {
   boundAccountInput,
   buildPamAccountTypeMetadata,
   collectCredentialSecrets,
+  extractGatewayTarget,
   gatewaySupportsAccountType,
   gatewaySupportsClickHouseNative,
   getAccountAccessibilityIssues,
@@ -732,5 +733,81 @@ describe("boundAccountInput", () => {
 
   test("leaves stored rows parseable: the unbounded schemas still accept them", () => {
     expect(validateConnectionDetails(PamAccountType.SSH, { host: "box", port: 0 })).toMatchObject({ port: 0 });
+  });
+});
+
+describe("Web App accounts", () => {
+  const details = boundAccountInput(ACCOUNT_TYPE_CONFIGS[PamAccountType.WebApp].connectionDetails);
+  const parse = (connectionDetails: Record<string, unknown>) =>
+    details.safeParse({ url: "https://app.corp.internal", allowedHosts: [], ...connectionDetails });
+
+  test("accepts an http or https url with no extra hosts", () => {
+    expect(parse({ url: "http://app.corp.internal:8080/login" }).success).toBe(true);
+    expect(parse({ url: "https://10.0.0.5" }).success).toBe(true);
+    expect(parse({ url: "https://[fd00::5]:8443" }).success).toBe(true);
+  });
+
+  test("refuses any other scheme", () => {
+    ["ftp://app.corp.internal", "data:text/html,hello", "file:///etc/passwd", "app.corp.internal", ""].forEach((url) =>
+      expect(parse({ url }).success).toBe(false)
+    );
+  });
+
+  test("refuses a url carrying a username or password", () => {
+    expect(parse({ url: "https://admin:hunter2@app.corp.internal" }).success).toBe(false);
+    expect(parse({ url: "https://admin@app.corp.internal" }).success).toBe(false);
+  });
+
+  test("accepts allowed hosts typed one per line or comma separated", () => {
+    const result = parse({ allowedHosts: "sso.corp.internal:443\n cdn.corp.internal:443, [::1]:8080" });
+    expect(result.success && result.data.allowedHosts).toEqual([
+      "sso.corp.internal:443",
+      "cdn.corp.internal:443",
+      "[::1]:8080"
+    ]);
+    expect(parse({ allowedHosts: "" }).success && parse({ allowedHosts: "" }).data).toMatchObject({
+      allowedHosts: []
+    });
+  });
+
+  test("refuses allowed hosts that are not exactly host:port", () => {
+    [
+      "sso.corp.internal",
+      "sso.corp.internal:0",
+      "sso.corp.internal:65536",
+      "sso.corp.internal:http",
+      "*.corp.internal:443",
+      "::1:8080",
+      "[::1]",
+      "[not-ipv6]:8080",
+      "https://sso.corp.internal:443",
+      "sso.corp.internal:443/path",
+      "user@sso.corp.internal:443"
+    ].forEach((host) => {
+      const result = parse({ allowedHosts: [host] });
+      expect(result.success, host).toBe(false);
+      expect(result.error?.issues[0].message, host).toContain(host);
+    });
+  });
+
+  test("bounds the url length and the number of allowed hosts", () => {
+    expect(parse({ url: `https://app.corp.internal/${"a".repeat(2048)}` }).success).toBe(false);
+    const hosts = (n: number) => Array.from({ length: n }, (_, i) => `host${i}.corp.internal:443`);
+    expect(parse({ allowedHosts: hosts(51) }).success).toBe(false);
+    expect(parse({ allowedHosts: hosts(50) }).success).toBe(true);
+  });
+
+  test("the gateway dials the url's own host and port, defaulting by scheme", async () => {
+    const target = (url: string) => extractGatewayTarget(PamAccountType.WebApp, { url, allowedHosts: [] });
+    expect(await target("http://app.corp.internal/login")).toEqual({ host: "app.corp.internal", port: 80 });
+    expect(await target("https://app.corp.internal")).toEqual({ host: "app.corp.internal", port: 443 });
+    expect(await target("https://app.corp.internal:8443")).toEqual({ host: "app.corp.internal", port: 8443 });
+    expect(await target("http://[fd00::5]:8080")).toEqual({ host: "fd00::5", port: 8080 });
+  });
+
+  test("never hands the password back", () => {
+    expect(sanitizeCredentials(PamAccountType.WebApp, { username: "admin", password: "hunter2" })).toEqual({
+      username: "admin"
+    });
   });
 });
